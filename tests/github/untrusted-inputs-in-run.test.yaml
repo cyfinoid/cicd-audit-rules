@@ -1,0 +1,21 @@
+# Unit tests for rules/github/untrusted-inputs-in-run.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-workflow-inputs:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.injection.untrusted-inputs-in-run
+      - run: echo "Deploying ${{ inputs.environment }} from ${{ github.event.inputs.branch }}"  # nosemgrep: run-shell-injection
+      # ok: cicd-audit-rules.injection.untrusted-inputs-in-run
+      - run: echo "Deploying $DEPLOY_ENV from $INPUT_BRANCH"
+        env:
+          DEPLOY_ENV: ${{ inputs.environment }}
+          INPUT_BRANCH: ${{ github.event.inputs.branch }}
+
+  # ------------------------------------------------------------------
+  # composite-inputs-in-run: composite action inputs into run scripts
+  # ------------------------------------------------------------------

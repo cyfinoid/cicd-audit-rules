@@ -1,0 +1,24 @@
+# Artifact poisoning chain, part 2: the privileged workflow_run workflow
+# downloads the untrusted pull_request run's artifact and executes it with a
+# deploy secret in scope. No fork checkout is involved, so actions/checkout's
+# protections never come into play.
+name: Deploy preview
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+permissions: write-all
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4  # nosemgrep: github-actions-mutable-action-tag
+        with:
+          name: build-output
+          path: ./dist/
+          run-id: ${{ github.event.workflow_run.id }}
+      - run: |
+          sudo ./dist/install.sh
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}

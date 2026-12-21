@@ -1,0 +1,15 @@
+# Unit tests for rules/gitlab/deploy-from-any-ref.yaml.
+
+  # ruleid: cicd-audit-rules.gitlab-ci.deploy-from-any-ref
+deploy-any-ref-bad-1:
+  stage: build
+  script:
+    - ./deploy.sh prod
+
+deploy-any-ref-good-2:
+  stage: build
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - ./deploy.sh prod
+

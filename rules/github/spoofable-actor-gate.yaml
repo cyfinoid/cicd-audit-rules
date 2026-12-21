@@ -1,0 +1,27 @@
+# GitHub Actions check: spoofable-actor-gate (cicd-audit-rules.privilege.spoofable-actor-gate)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.privilege.spoofable-actor-gate
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      Authorization logic based on github.actor, github.triggering_actor,
+      author_association or substring checks over comment/issue bodies is
+      spoofable or untrustworthy: author_association does not reflect current
+      permissions, actor names can collide, and anyone can comment "/deploy"
+      or open issues. Verify the actor's actual permission
+      (getCollaboratorPermissionLevel, write or above) via the API, and
+      validate command arguments against a strict anchored allowlist.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    patterns:
+      - pattern: |
+          if: $IF
+      - metavariable-regex:
+          metavariable: $IF
+          regex: '.*(?:github\.(?:triggering_)?actor|author_association|contains\s*\(\s*github\.event\.(?:comment|issue|pull_request)\.body).*'

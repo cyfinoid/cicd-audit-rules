@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/deploy-without-runner-tags.yaml.
+
+  # ruleid: cicd-audit-rules.gitlab-ci.deploy-without-runner-tags
+deploy-runner-tags-bad-1:
+  stage: build
+  script:
+    - ./deploy.sh prod
+
+deploy-runner-tags-good-2:
+  stage: build
+  tags:
+    - deploy-runner
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - ./deploy.sh prod
+

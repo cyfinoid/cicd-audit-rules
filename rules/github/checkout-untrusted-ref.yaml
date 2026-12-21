@@ -1,0 +1,49 @@
+# GitHub Actions check: checkout-untrusted-ref (cicd-audit-rules.pwn-request.checkout-untrusted-ref)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.pwn-request.checkout-untrusted-ref
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A step checks out a ref derived from untrusted event data (PR head
+      ref/sha, workflow_run head, refs/pull/*). If this runs in a privileged
+      trigger (pull_request_target, workflow_run, issue_comment,
+      repository_dispatch) the checked-out code executes with repository
+      secrets and a write token: a pwn request. Pin to the base ref or a
+      reviewed SHA instead, and never execute checked-out fork code.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: HIGH
+      references:
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+        - https://securitylab.github.com/research/github-actions-preventing-pwn-requests/
+    patterns:
+      - pattern: |
+          uses: $USES
+          with:
+            ...
+            ref: $REF
+            ...
+      - metavariable-regex:
+          metavariable: $REF
+          regex: '(?s).*(\$\{\{\s*github\.(?:event\.(?:pull_request\.head\.(?:sha|ref|repo\.(?:full_name|name))|workflow_run\.head_(?:sha|branch|repository\.full_name))|head_ref)\s*\}\}|refs/pull/).*'
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on:
+                    ...
+                    $TRIGGER: ...
+                    ...
+              - metavariable-regex:
+                  metavariable: $TRIGGER
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on: $EVENTS
+              - metavariable-regex:
+                  metavariable: $EVENTS
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'

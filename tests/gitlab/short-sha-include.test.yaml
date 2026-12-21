@@ -1,0 +1,19 @@
+# Unit tests for rules/gitlab/short-sha-include.yaml.
+
+short-sha-include-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.short-sha-include
+  include:
+    - project: acme/templates
+      file: build.yml
+      ref: a1b2c3d
+  script:
+
+short-sha-include-good-2:
+  stage: build
+  include:
+    - project: acme/templates
+      file: build.yml
+      ref: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
+  script:
+

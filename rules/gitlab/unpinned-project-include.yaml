@@ -1,0 +1,27 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.unpinned-project-include
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      At least one include:project entry has no ref, so it follows the other
+      project's default branch: their next push changes your pipeline. Pin
+      every project include to a full commit SHA. (If some entries do pin
+      refs, split this include list.)
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/includes/
+    patterns:
+      - pattern: |
+          include: $ENTRIES
+      - metavariable-regex:
+          metavariable: $ENTRIES
+          regex: '(?s).*project[''\"]?\s*:.*'
+      - pattern-not-regex: 'ref'
+

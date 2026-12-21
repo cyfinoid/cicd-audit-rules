@@ -1,0 +1,22 @@
+# pull_request_target done right: the job only needs PR metadata, so it
+# checks out the BASE ref (default), consumes PR data through the API, keeps
+# a patched checkout tag, and never runs fork-controlled code.
+name: PR metadata
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      # patched mutable major: inherits checkout's fork protections by design
+      - uses: actions/checkout@v4.4.0  # nosemgrep: github-actions-mutable-action-tag
+        with:
+          persist-credentials: false
+      - run: |
+          gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}

@@ -1,0 +1,27 @@
+# GitHub Actions check: missing-permissions (cicd-audit-rules.privilege.missing-permissions)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.privilege.missing-permissions
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      No top-level permissions: block - the GITHUB_TOKEN defaults to the
+      repository's default (often read/write on older repos). Declare the
+      least privilege the workflow needs, e.g.
+      permissions: { contents: read } at the top level and narrower per-job
+      scopes where required.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+    patterns:
+      - pattern: |
+          ...
+          on: $ON
+          ...
+          jobs: $JOBS
+          ...
+      - pattern-not-regex: '(?m)^\s*permissions:'

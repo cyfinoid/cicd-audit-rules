@@ -1,0 +1,17 @@
+# GitHub Actions check: pypi-token (cicd-audit-rules.secrets.pypi-token)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.pypi-token
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like a PyPI upload token (pypi-...) is committed in
+      this workflow. Revoke it and reference it via ${{ secrets.PYPI_TOKEN }}.
+    metadata:
+      category: security
+      technology: [github-actions, secrets, pypi]
+      confidence: HIGH
+      references:
+        - https://docs.pypi.org/trusted-publishers/
+    pattern-regex: 'pypi-[A-Za-z0-9_-]{20,}'

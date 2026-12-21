@@ -1,0 +1,16 @@
+# Script injection without any checkout: GitHub substitutes ${{ }}
+# expressions into the script before the shell runs, so an attacker-crafted
+# PR title becomes part of the command. None of GitHub's 2026 checkout
+# protections apply - there is no checkout to block.
+name: Greeting
+on:
+  pull_request_target:
+    types: [opened]
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'echo "Thanks for the PR: ${{ github.event.pull_request.title }}"'  # nosemgrep: run-shell-injection
+      - run: curl -s "$WEBHOOK?title=${{ github.event.pull_request.title }}" > /dev/null  # nosemgrep: run-shell-injection
+        env:
+          WEBHOOK: https://hooks.example.internal

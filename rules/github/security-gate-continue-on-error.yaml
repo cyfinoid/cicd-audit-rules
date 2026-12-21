@@ -1,0 +1,32 @@
+# GitHub Actions check: security-gate-continue-on-error (cicd-audit-rules.privilege.security-gate-continue-on-error)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.privilege.security-gate-continue-on-error
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      continue-on-error: true on a security/audit step means vulnerabilities,
+      exposed secrets or license violations found by the scan will not fail
+      the build - the gate exists but silently passes. If the step is allowed
+      to warn, route its findings to a visible report (code scanning, job
+      summary) instead of suppressing failures, and remove the flag once the
+      findings are triaged.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+    patterns:
+      - pattern: |
+          $NAMEKEY: $NAMEVAL
+          ...
+          continue-on-error: true
+          ...
+      - metavariable-regex:
+          metavariable: $NAMEKEY
+          regex: '^(?i)(name|uses)$'
+      - metavariable-regex:
+          metavariable: $NAMEVAL
+          regex: '(?i).*(audit|scorecard|osv[-_ ]?scan|trivy|grype|snyk|semgrep|codeql|gitleaks|bandit|safety|dependency[-_ ]?review|sonarq?ube|checkmarx|fortify|coverity|veracode|checkov|tfsec|kics|hadolint|burp|nuclei|lynis).*'

@@ -1,0 +1,19 @@
+# GitHub Actions check: jwt (cicd-audit-rules.secrets.jwt)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.jwt
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A JSON Web Token is committed in this workflow. JWTs carry live
+      credentials or session state; anyone with read access can replay it.
+      Remove it and generate tokens at run time (e.g. OIDC, actions/github-script)
+      instead of committing them.
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: MEDIUM
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}'

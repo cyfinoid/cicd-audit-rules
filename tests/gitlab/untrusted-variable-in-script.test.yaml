@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/untrusted-variable-in-script.yaml.
+
+untrusted-variable-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.untrusted-variable-in-script
+    - echo "building $CI_COMMIT_BRANCH from $CI_MERGE_REQUEST_TITLE"
+
+untrusted-variable-good-2:
+  stage: build
+  script:
+    - echo "building commit $CI_COMMIT_SHA"
+

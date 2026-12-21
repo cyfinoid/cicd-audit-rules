@@ -1,0 +1,17 @@
+# GitHub Actions check: discord-webhook (cicd-audit-rules.secrets.discord-webhook)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.discord-webhook
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A Discord webhook URL is committed in this workflow; anyone with it can
+      post to the channel. Move it to secrets context (${{ secrets.* }}).
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'discord(app)?\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+'

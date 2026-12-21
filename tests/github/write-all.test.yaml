@@ -1,0 +1,34 @@
+# Unit tests for rules/github/write-all.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-write-all-top:
+    # ruleid: cicd-audit-rules.privilege.write-all
+    permissions: write-all
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
+  bad-write-all-job:
+    # ruleid: cicd-audit-rules.privilege.write-all
+    permissions: write-all
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
+  good-least-privilege:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      # ok: cicd-audit-rules.privilege.write-all
+      - run: echo hi
+
+  # NOTE: missing-permissions is a file-level rule; any `permissions:` line in
+  # this file suppresses it for the whole document, so its negative case is
+  # covered end-to-end by samples/good/ instead of here.
+
+  # ------------------------------------------------------------------
+  # persist-credentials-unset: checkout leaving the token on disk
+  # ------------------------------------------------------------------

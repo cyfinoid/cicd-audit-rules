@@ -1,0 +1,43 @@
+# GitHub Actions check: docker-mutable-image (cicd-audit-rules.supply-chain.docker-mutable-image)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.supply-chain.docker-mutable-image
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      This job container or service image is referenced by a mutable tag (or
+      no tag, which implies latest): whoever controls the registry can change
+      the code this workflow executes without any repo change. Pin the image
+      by digest (image@sha256:...) or use a trusted registry you control.
+    metadata:
+      category: security
+      technology: [github-actions, containers]
+      confidence: MEDIUM
+      references:
+        - https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+    pattern-either:
+      - patterns:
+          - pattern: |
+              container: $IMG
+          - metavariable-regex:
+              metavariable: $IMG
+              regex: '^[^@]+$'
+      - patterns:
+          - pattern: |
+              container:
+                ...
+                image: $IMG
+                ...
+          - metavariable-regex:
+              metavariable: $IMG
+              regex: '^[^@]+$'
+      - patterns:
+          - pattern: |
+              image: $IMG
+          - pattern-inside: |
+              services:
+                ...
+          - metavariable-regex:
+              metavariable: $IMG
+              regex: '^[^@]+$'

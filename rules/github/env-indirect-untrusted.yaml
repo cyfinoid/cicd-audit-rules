@@ -1,0 +1,49 @@
+# GitHub Actions check: env-indirect-untrusted (cicd-audit-rules.injection.env-indirect-untrusted)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.injection.env-indirect-untrusted
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      Untrusted event data is passed through a step environment variable and
+      the same step's script either interpolates it back via ${{ env.* }}
+      (re-opening the injection channel the env var was supposed to close) or
+      writes shell variables derived from it to $GITHUB_ENV/$GITHUB_OUTPUT
+      (poisoning later steps, which can define LD_PRELOAD/NODE_OPTIONS or
+      alter PATH). Consume untrusted env values as quoted shell variables
+      only, and never persist them to the workflow env/output files.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://securitylab.github.com/research/github-actions-untrusted-input/
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    pattern-either:
+      - patterns:
+          - pattern: |
+              run: $RUN
+              env:
+                ...
+                $KEY: $VAL
+                ...
+          - metavariable-regex:
+              metavariable: $RUN
+              regex: '(?s).*(\$\{\{\s*env\.[a-zA-Z0-9_-]+\s*\}\}|GITHUB_(ENV|OUTPUT)).*'
+          - metavariable-regex:
+              metavariable: $VAL
+              regex: '(?s).*\$\{\{\s*github\.(?:head_ref|event\.(?:pull_request\.(?:title|body|head\.(?:ref|label))|issue\.(?:title|body)|comment\.body|commit_comment\.body|review\.body|discussion\.(?:title|body)|discussion_comment\.body|(?:head_commit|commits\[[0-9]+\])\.(?:message|author\.(?:name|email)|committer\.(?:name|email))|changelog\.[a-z_.]+|pages\.[a-z_.]+|label\.name|milestone\.(?:title|description)|client_payload\.[a-z_.]+|workflow_run\.(?:head_branch|head_commit\.message)))\s*\}\}.*'
+      - patterns:
+          - pattern: |
+              env:
+                ...
+                $KEY: $VAL
+                ...
+              run: $RUN
+          - metavariable-regex:
+              metavariable: $RUN
+              regex: '(?s).*(\$\{\{\s*env\.[a-zA-Z0-9_-]+\s*\}\}|GITHUB_(ENV|OUTPUT)).*'
+          - metavariable-regex:
+              metavariable: $VAL
+              regex: '(?s).*\$\{\{\s*github\.(?:head_ref|event\.(?:pull_request\.(?:title|body|head\.(?:ref|label))|issue\.(?:title|body)|comment\.body|commit_comment\.body|review\.body|discussion\.(?:title|body)|discussion_comment\.body|(?:head_commit|commits\[[0-9]+\])\.(?:message|author\.(?:name|email)|committer\.(?:name|email))|changelog\.[a-z_.]+|pages\.[a-z_.]+|label\.name|milestone\.(?:title|description)|client_payload\.[a-z_.]+|workflow_run\.(?:head_branch|head_commit\.message)))\s*\}\}.*'

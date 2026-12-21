@@ -1,0 +1,21 @@
+# Unit tests for rules/github/sha-pinned-checkout-unverified.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-sha-pin:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.pwn-request.sha-pinned-checkout-unverified
+      - uses: actions/checkout@8f4b7f84864484a7bf31766abe9204da3cbe65b3
+      # (unprivileged-trigger negative lives in samples/good)
+      # nosemgrep: cicd-audit-rules.pwn-request.sha-pinned-checkout-unverified
+      - uses: actions/checkout@8f4b7f84864484a7bf31766abe9204da3cbe65b3
+        if: false
+
+  # ------------------------------------------------------------------
+  # custom-checkout-command: fetching code outside actions/checkout
+  # ------------------------------------------------------------------

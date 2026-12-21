@@ -1,0 +1,30 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.variable-include-ref
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      An include takes its ref from a variable or pipeline input. The
+      included CI configuration - which defines what jobs run - is then
+      chosen by whoever controls that variable, instead of a pinned commit.
+      Pin included configuration to a full commit SHA.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/includes/
+    patterns:
+      - pattern: |
+          include: $ENTRIES
+      - metavariable-regex:
+          metavariable: $ENTRIES
+          regex: '(?s).*ref[^0-9a-fA-F]{0,12}\$.*'
+
+  # ------------------------------------------------------------------
+  # Includes & Components (supply chain of CI configuration)
+  # ------------------------------------------------------------------
+

@@ -1,0 +1,15 @@
+# Unit tests for rules/github/obfuscated-execution.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-obfuscated-execution:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.supply-chain.obfuscated-execution
+      - run: echo "$PAYLOAD_B64" | base64 -d | bash
+      # ok: cicd-audit-rules.supply-chain.obfuscated-execution
+      - run: base64 -d cert.b64 > cert.pem

@@ -1,0 +1,21 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.docker-in-docker-service
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      The job runs the docker:dind service. dind requires privileged mode on
+      the runner, which weakens isolation for every job on it. Prefer
+      rootless image builds (buildah, kaniko, buildkit with rootless config)
+      or a dedicated, locked-down runner group for dind jobs.
+    metadata:
+      category: security
+      technology: [gitlab-ci, containers]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/docker/using_docker_build.html
+    pattern-regex: '(?i)services:\s*[\s\S]{0,200}?docker[:-]dind'
+

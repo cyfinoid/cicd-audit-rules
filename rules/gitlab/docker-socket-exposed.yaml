@@ -1,0 +1,22 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.docker-socket-exposed
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      The job reaches the runner host's Docker daemon (DOCKER_HOST pointing
+      at unix:///var/run/docker.sock or direct socket use). A job with host
+      daemon access can escape its container, read other build contexts and
+      plant images on the runner. Use docker:dind with TLS, or a dedicated
+      runner for image builds.
+    metadata:
+      category: security
+      technology: [gitlab-ci, containers]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/docker/using_docker_build.html
+    pattern-regex: '(/var/run/docker\.sock|DOCKER_HOST:\s*[''\"]?unix://)'
+

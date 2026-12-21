@@ -1,0 +1,19 @@
+# GitHub Actions check: private-key-block (cicd-audit-rules.secrets.private-key-block)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.private-key-block
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A private key block (-----BEGIN ... PRIVATE KEY-----) is committed in
+      this workflow. Private keys must never live in version control or
+      workflow files: revoke/replace the key and mount it at run time from
+      secrets context.
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: '-----BEGIN (RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY( BLOCK)?-----'

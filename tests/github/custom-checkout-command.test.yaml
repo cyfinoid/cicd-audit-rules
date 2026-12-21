@@ -1,0 +1,36 @@
+# Unit tests for rules/github/custom-checkout-command.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-custom-checkout:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.pwn-request.custom-checkout-command
+      - run: git clone "https://github.com/${{ github.event.pull_request.head.repo.full_name }}" pr-code
+      # ruleid: cicd-audit-rules.pwn-request.custom-checkout-command
+      - run: gh pr checkout "${{ github.event.pull_request.number }}"
+      # ruleid: cicd-audit-rules.pwn-request.custom-checkout-command
+      - run: gh repo clone "${{ github.event.pull_request.head.repo.full_name }}" fork-code
+      # ok: cicd-audit-rules.pwn-request.custom-checkout-command
+      - run: git clone "$GITHUB_REPOSITORY" own-code
+      # ok: cicd-audit-rules.pwn-request.custom-checkout-command
+      - run: git fetch --depth=1 origin main
+
+  # ------------------------------------------------------------------
+  # merge-ref-checkout: mutable refs/pull/N/merge in privileged workflows
+  # ------------------------------------------------------------------
+  bad-merge-ref:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.pwn-request.custom-checkout-command
+      - run: git fetch origin refs/pull/${{ github.event.issue.number }}/merge
+      # (fetching refs/pull/N/head is safe only in unprivileged pull_request
+      #  workflows - that negative lives in samples/good/)
+
+  # ------------------------------------------------------------------
+  # event-head-context-in-env: PR head / workflow_run head context in env
+  # ------------------------------------------------------------------

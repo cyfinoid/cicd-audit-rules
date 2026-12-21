@@ -1,0 +1,21 @@
+site_name: cicd-audit-rules
+site_description: Security audit rules for CI/CD pipelines - GitHub Actions, GitLab CI and Jenkins, as semgrep rules.
+repo_url: https://github.com/cyfinoid/cicd-audit-rules
+repo_name: cyfinoid/cicd-audit-rules
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.tracking
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: indigo
+
+nav:
+  - Home: index.md
+  - Coverage matrix: coverage-matrix.md
+  - GitHub Actions rules: reference/github/index.md
+  - GitLab CI rules: reference/gitlab/index.md
+  - Jenkins rules: reference/jenkins/index.md

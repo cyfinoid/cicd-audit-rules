@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/curl-pipe-shell.yaml.
+
+download-pipe-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.curl-pipe-shell
+    - curl -sSL https://example.com/install.sh | bash
+
+download-pipe-good-2:
+  stage: build
+  script:
+    - curl -sSL https://example.com/install.sh -o install.sh
+

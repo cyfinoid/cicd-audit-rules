@@ -1,0 +1,36 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.curl-pipe-shell
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      A script downloads content and pipes it straight into a shell
+      (curl/wget ... | sh/bash). The executed payload is whatever the remote
+      serves at run time, with the job's credentials in scope. Vendor the
+      script, pin it by checksum, and execute the reviewed copy.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/
+    pattern-either:
+      - patterns:
+          - pattern-regex: '(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(/usr/bin/)?(ba|z|da|k)?sh\b'
+          - pattern-inside: |
+              script:
+                - ...
+      - patterns:
+          - pattern-regex: '(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(/usr/bin/)?(ba|z|da|k)?sh\b'
+          - pattern-inside: |
+              before_script:
+                - ...
+      - patterns:
+          - pattern-regex: '(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(/usr/bin/)?(ba|z|da|k)?sh\b'
+          - pattern-inside: |
+              after_script:
+                - ...
+

@@ -1,0 +1,21 @@
+# Unit tests for rules/github/artifact-long-retention.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-artifact-retention:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: debug-dump
+          path: dist/
+          # ruleid: cicd-audit-rules.privilege.artifact-long-retention
+          retention-days: 365
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: build-output
+          path: dist/
+          retention-days: 7

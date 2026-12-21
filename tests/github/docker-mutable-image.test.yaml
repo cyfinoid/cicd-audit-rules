@@ -1,0 +1,50 @@
+# Unit tests for rules/github/docker-mutable-image.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-docker-mutable:
+    # ruleid: cicd-audit-rules.supply-chain.docker-mutable-image
+    container: nginx:1.25
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
+  bad-docker-mutable-mapping:
+    runs-on: ubuntu-latest
+    # ruleid: cicd-audit-rules.supply-chain.docker-mutable-image
+    container:
+      image: alpine:3.19
+      env:
+        FOO: bar
+    steps:
+      - run: echo hi
+  bad-docker-no-tag:
+    runs-on: ubuntu-latest
+    # ruleid: cicd-audit-rules.supply-chain.docker-mutable-image
+    container:
+      image: myapp
+    steps:
+      - run: echo hi
+  bad-docker-service:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        # ruleid: cicd-audit-rules.supply-chain.docker-mutable-image
+        image: redis:7
+    steps:
+      # ok: cicd-audit-rules.supply-chain.docker-mutable-image
+      - run: echo hi
+  good-docker-digest:
+    runs-on: ubuntu-latest
+    container:
+      image: alpine@sha256:13b7e62e8df80264dbb7479957051f5960b2538cb1af173efc6b9c1e2
+    steps:
+      # ok: cicd-audit-rules.supply-chain.docker-mutable-image
+      - run: echo hi
+
+  # ------------------------------------------------------------------
+  # unpinned-package-installs: registry-resolved installs in privileged runs
+  # ------------------------------------------------------------------

@@ -1,0 +1,8 @@
+# Unit tests for rules/github/missing-permissions.yaml (one rule, its bad and good cases).
+
+
+# ruleid: cicd-audit-rules.privilege.missing-permissions
+on: push
+
+
+jobs:

@@ -1,0 +1,48 @@
+# GitHub Actions check: event-head-context-in-env (cicd-audit-rules.pwn-request.event-head-context-in-env)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.pwn-request.event-head-context-in-env
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      Pull request head or workflow_run head context is passed to a step
+      through an environment variable. Passing untrusted refs through env
+      vars is the safe pattern for shell interpolation - but if a step uses
+      these values to fetch, build or execute code (git clone, gh pr
+      checkout, scripts, images), the workflow runs attacker-controlled code
+      in a privileged context. Verify no step consumes these env vars to run
+      fork code.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    patterns:
+      - pattern: |
+          env:
+            ...
+            $KEY: $VAL
+            ...
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: '(?s).*\$\{\{\s*github\.(?:event\.(?:pull_request\.head\.(?:sha|ref|repo\.(?:full_name|name))|workflow_run\.head_(?:sha|branch|repository\.full_name))|head_ref)\s*\}\}.*'
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on:
+                    ...
+                    $TRIGGER: ...
+                    ...
+              - metavariable-regex:
+                  metavariable: $TRIGGER
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on: $EVENTS
+              - metavariable-regex:
+                  metavariable: $EVENTS
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'

@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/extra-index-url.yaml.
+
+pip-extra-index-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.extra-index-url
+    - pip install --extra-index-url https://pypi.mirror.example.com/simple -r requirements.txt
+
+pip-extra-index-good-2:
+  stage: build
+  script:
+    - pip install --index-url https://pypi.mirror.example.com/simple -r requirements.txt
+

@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/obfuscated-execution.yaml.
+
+obfuscated-exec-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.obfuscated-execution
+    - echo "$PAYLOAD" | base64 -d | sh
+
+obfuscated-exec-good-2:
+  stage: build
+  script:
+    - base64 -d payload.b64 > payload.bin
+

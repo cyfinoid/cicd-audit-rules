@@ -1,0 +1,15 @@
+# Unit tests for rules/gitlab/unpinned-component.yaml.
+
+unpinned-component-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.unpinned-component
+  include:
+    - component: gitlab.com/acme/ci-components/build@~latest
+  script:
+
+unpinned-component-good-2:
+  stage: build
+  include:
+    - component: gitlab.com/acme/ci-components/build@1.2.3
+  script:
+

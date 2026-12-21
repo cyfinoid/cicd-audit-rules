@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/forwarded-pipeline-variables.yaml.
+
+forwarded-variables-bad-1:
+  stage: build
+  trigger:
+    project: acme/child
+    forward:
+  # ruleid: cicd-audit-rules.gitlab-ci.forwarded-pipeline-variables
+      pipeline_variables: true
+  script:
+
+forwarded-variables-good-2:
+  stage: build
+  trigger:
+    project: acme/child
+  script:
+

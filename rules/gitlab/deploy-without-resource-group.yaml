@@ -1,0 +1,27 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.deploy-without-resource-group
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A deploy/release job sets no resource_group, so concurrent pipelines
+      can deploy to the same environment simultaneously and interleave
+      partially applied changes. Assign the job to a resource_group to
+      serialize deployments per environment.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/resource_groups/
+    patterns:
+      - pattern: |
+          $JOBNAME: $BODY
+      - metavariable-regex:
+          metavariable: $JOBNAME
+          regex: '(?i).*(deploy|release|publish).*'
+      - pattern-not-regex: '(?m)^\s*resource_group:'
+

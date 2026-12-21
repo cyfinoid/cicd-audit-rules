@@ -1,0 +1,21 @@
+# Unit tests for rules/github/unpinned-package-installs.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-unpinned-installs:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.supply-chain.unpinned-package-installs
+      - run: npm install lodash
+      # ruleid: cicd-audit-rules.supply-chain.unpinned-package-installs
+      - run: yarn add typescript
+      # ruleid: cicd-audit-rules.supply-chain.unpinned-package-installs
+      - run: pip install requests
+      # ok: cicd-audit-rules.supply-chain.unpinned-package-installs
+      - run: npm ci
+      # ok: cicd-audit-rules.supply-chain.unpinned-package-installs
+      - run: pip install -r requirements.txt

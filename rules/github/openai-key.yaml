@@ -1,0 +1,17 @@
+# GitHub Actions check: openai-key (cicd-audit-rules.secrets.openai-key)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.openai-key
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like an OpenAI API key is committed in this workflow.
+      Rotate it and move it to secrets context (${{ secrets.* }}).
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'sk-[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20}'

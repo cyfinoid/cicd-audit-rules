@@ -1,0 +1,22 @@
+# Unit tests for rules/github/security-gate-continue-on-error.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-security-gate-swallowed:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.privilege.security-gate-continue-on-error
+      - name: Run dependency audit
+        continue-on-error: true
+        run: npm audit --json > audit.json
+      # ok: cicd-audit-rules.privilege.security-gate-continue-on-error
+      - name: Run style lint
+        continue-on-error: true
+        run: eslint . --format json
+
+  # ------------------------------------------------------------------
+  # artifact-long-retention: artifacts kept too long
+  # ------------------------------------------------------------------

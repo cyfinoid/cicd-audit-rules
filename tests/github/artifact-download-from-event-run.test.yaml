@@ -1,0 +1,34 @@
+# Unit tests for rules/github/artifact-download-from-event-run.yaml (one rule, its bad and good cases).
+
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+jobs:
+  bad-download-event-run:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.poisoning.artifact-download-from-event-run
+      - uses: actions/download-artifact@v4  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          name: build-output
+          path: ./dist/
+          run-id: ${{ github.event.workflow_run.id }}
+      # ruleid: cicd-audit-rules.poisoning.artifact-download-from-event-run
+      - uses: actions/download-artifact@v5  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          name: ${{ github.event.workflow_run.head_branch }}-build
+      # (download without event context is safe in non-workflow_run files;
+      #  negative covered by samples/good/)
+      # nosemgrep: cicd-audit-rules.poisoning.artifact-download-in-workflow-run
+      - uses: actions/download-artifact@v4  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          name: build-output
+          path: ./dist/
+
+  # ------------------------------------------------------------------
+  # artifact-download-in-workflow-run: any artifact download in a
+  # workflow_run workflow deserves review
+  # ------------------------------------------------------------------

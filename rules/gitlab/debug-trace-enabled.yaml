@@ -1,0 +1,22 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.debug-trace-enabled
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      CI_DEBUG_TRACE (or CI_DEBUG_SERVICES) is enabled in the configuration.
+      Debug tracing prints every command, variable expansion and service
+      connection - including masked secret handling - into the job log.
+      Enable it temporarily per-job via the UI for troubleshooting, never in
+      the committed configuration.
+    metadata:
+      category: security
+      technology: [gitlab-ci, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/variables/
+    pattern-regex: '(?i)CI_DEBUG_(TRACE|SERVICES):\s*[''\"]?(true|1)[''\"]?'
+

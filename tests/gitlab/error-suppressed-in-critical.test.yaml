@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/error-suppressed-in-critical.yaml.
+
+error-suppression-security-scan-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.error-suppressed-in-critical
+    - ../upload-artifacts.sh || true
+
+error-suppression-security-scan-good-2:
+  stage: build
+  script:
+    - ../upload-artifacts.sh
+

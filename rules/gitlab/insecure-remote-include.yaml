@@ -1,0 +1,25 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.insecure-remote-include
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      The pipeline includes configuration fetched over plain HTTP. The
+      included content defines what jobs run; a network attacker can rewrite
+      it in transit. Use HTTPS - and prefer a pinned include:project.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/includes/
+    patterns:
+      - pattern: |
+          include: $ENTRIES
+      - metavariable-regex:
+          metavariable: $ENTRIES
+          regex: '(?s).*http://.*'
+

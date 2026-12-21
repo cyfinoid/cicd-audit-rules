@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/unprotected-cache.yaml.
+
+unprotected-cache-bad-1:
+  stage: build
+  cache:
+  # ruleid: cicd-audit-rules.gitlab-ci.unprotected-cache
+    unprotect: true
+  script:
+    - make
+
+unprotected-cache-good-2:
+  stage: build
+  cache:
+    key: build-cache
+  script:
+    - make
+

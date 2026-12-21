@@ -1,0 +1,22 @@
+# third-party reference clones (studied locally, credited in README; never published)
+references/
+
+# generated artifacts
+site/
+sbom/
+.pytest_cache/
+__pycache__/
+
+# local working environment + session artifacts (not part of the published project)
+.ai-container/
+.cursor/
+.devcontainer/
+AGENTS.md
+CLAUDE.md
+idea.md
+logs/
+DETAILED_CHANGELOG.md
+
+# aidc-specific CI infra (depends on internal scripts, not published)
+.github/workflows/sbom.yml
+scripts/ci/

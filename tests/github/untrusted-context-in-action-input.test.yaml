@@ -1,0 +1,26 @@
+# Unit tests for rules/github/untrusted-context-in-action-input.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-action-input:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-action-input
+      - uses: some-vendor/linter@v2  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          args: --title "${{ github.event.pull_request.title }}"
+      # ok: cicd-audit-rules.injection.untrusted-context-in-action-input
+      - uses: some-vendor/linter@v2  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          args: --title "$PR_TITLE"
+      # ok: cicd-audit-rules.injection.untrusted-context-in-action-input
+      - uses: some-vendor/linter@v2  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          args: --sha "${{ github.sha }}"
+
+  # ------------------------------------------------------------------
+  # genv-write-untrusted: untrusted data persisted to env files
+  # ------------------------------------------------------------------

@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/remote-include.yaml.
+
+remote-include-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.remote-include
+  include:
+    - remote: 'https://ci.example.com/templates/build.yml'
+  script:
+
+remote-include-good-2:
+  stage: build
+  include:
+    - project: acme/templates
+      file: build.yml
+      ref: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
+  script:
+

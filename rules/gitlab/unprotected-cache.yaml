@@ -1,0 +1,27 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.unprotected-cache
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A job sets cache:unprotect: true, so caches written by unprotected
+      branches (including merge requests from forks) can be restored by
+      protected-branch jobs - and vice versa: merge-request code gets to
+      choose what protected jobs restore and run. Remove unprotect and keep
+      protected/unprotected caches separate; do not restore dependencies from
+      a cache in deploy jobs.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/caching/
+    pattern-regex: 'unprotect:\s*true'
+
+  # ------------------------------------------------------------------
+  # Deployments
+  # ------------------------------------------------------------------
+

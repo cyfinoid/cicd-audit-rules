@@ -1,0 +1,25 @@
+# Unit tests for rules/jenkins/obfuscated-execution.yaml (generic mode, Jenkinsfile content).
+
+pipeline {
+  agent any
+  stages {
+    stage('run') {
+      steps {
+        # ruleid: cicd-audit-rules.jenkins.obfuscated-execution
+        sh 'echo aGVsbG8= | base64 -d | sh'
+      }
+    }
+  }
+}
+
+pipeline {
+  agent any
+  stages {
+    stage('run') {
+      steps {
+        # ok: cicd-audit-rules.jenkins.obfuscated-execution
+        sh 'base64 -d payload.b64 > payload.bin'
+      }
+    }
+  }
+}

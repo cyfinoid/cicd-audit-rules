@@ -1,0 +1,27 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.deploy-downloads-all-artifacts
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A deploy/release job sets neither needs nor dependencies, so it
+      downloads the artifacts of every earlier job - including artifacts
+      produced by merge-request pipelines. Declare explicit needs for the
+      artifacts the deployment actually consumes.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/jobs/job_artifacts.html
+    patterns:
+      - pattern: |
+          $JOBNAME: $BODY
+      - metavariable-regex:
+          metavariable: $JOBNAME
+          regex: '(?i).*(deploy|release|publish).*'
+      - pattern-not-regex: '(?m)^\s*(needs|dependencies):'
+

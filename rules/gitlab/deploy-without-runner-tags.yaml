@@ -1,0 +1,26 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.deploy-without-runner-tags
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A deploy/release job sets no runner tags, so it runs on any runner that
+      accepts untagged jobs - including shared or untrusted runners outside
+      your control. Pin deploy jobs to specific, protected runner tags.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/runners/
+    patterns:
+      - pattern: |
+          $JOBNAME: $BODY
+      - metavariable-regex:
+          metavariable: $JOBNAME
+          regex: '(?i).*(deploy|release|publish).*'
+      - pattern-not-regex: '(?m)^\s*tags:'
+

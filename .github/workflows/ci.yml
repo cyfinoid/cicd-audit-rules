@@ -1,0 +1,86 @@
+name: ci
+
+# Tests the actions-audit rules collection itself: rule validation, annotated
+# unit tests (semgrep --test), the frozen sample corpus (e2e), and unit tests
+# for the SARIF/summary/e2e helper scripts.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Semgrep rules (validate + unit tests + e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install semgrep (pinned)
+        run: python3 -m pip install --disable-pip-version-check "semgrep==1.180.0" pytest
+
+      - name: Lint workflow YAML (parse check)
+        run: |
+          python3 -m pip install pyyaml
+          python3 - <<'PYEOF'
+          import glob
+          import sys
+          import yaml
+
+          failures = []
+          for pattern in (".github/workflows/*.yml", "action.yml"):
+              for path in glob.glob(pattern):
+                  try:
+                      docs = list(yaml.safe_load_all(open(path, encoding="utf-8")))
+                      if not any(d for d in docs):
+                          failures.append(f"{path}: empty document")
+                  except Exception as exc:
+                      failures.append(f"{path}: {exc}")
+          if failures:
+              print("\n".join(failures), file=sys.stderr)
+              sys.exit(1)
+          print(f"yaml OK: {len(failures)} failures")
+          PYEOF
+
+      - name: Validate rule files
+        run: semgrep scan --config rules --validate
+
+      - name: Annotated unit tests (bad + good per rule)
+        run: semgrep scan --test --config rules tests/
+
+      - name: Sample corpus e2e (expected findings manifest)
+        run: python3 scripts/e2e.py
+
+      - name: Script unit tests
+        run: python3 -m pytest tests/unit -q
+
+  scan-repo:
+    name: Dogfood (scan own workflows with own rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install semgrep (pinned)
+        run: python3 -m pip install --disable-pip-version-check "semgrep==1.180.0"
+
+      - name: Scan .github/workflows with the bundled collection
+        run: |
+          python3 scripts/audit.py \
+            --paths .github/workflows \
+            --severity-threshold ERROR \
+            --sarif-file actions-audit.sarif
+
+      - name: Upload SARIF artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: actions-audit-sarif
+          path: actions-audit.sarif

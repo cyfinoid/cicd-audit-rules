@@ -1,0 +1,25 @@
+# Jenkins check: obfuscated-execution
+# Part of the actions-audit CI/CD review collection. Jenkinsfiles are Groovy,
+# which semgrep does not parse structurally - these rules run in generic
+# (text) mode, scoped to Jenkinsfile/Groovy files.
+
+paths:
+  include:
+    - "**/Jenkinsfile"
+    - "**/Jenkinsfile.*"
+    - "**/*.jenkinsfile"
+    - "**/*.groovy"
+
+rules:
+  - id: cicd-audit-rules.jenkins.obfuscated-execution
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      A step decodes base64 content and pipes it into a shell or evaluates it (echo ... | base64 -d | sh, eval $(... base64 -d)). Decode-then-execute hides the payload from review. Vendor and review scripts; decode to a file and inspect before running.
+    metadata:
+      category: security
+      technology: [jenkins, ci-cd]
+      confidence: MEDIUM
+      references:
+        - https://www.jenkins.io/doc/book/pipeline/syntax/
+    pattern-regex: '(?i)(base64\s+(-d|-D|--decode)|xxd\s+-r)[^\n]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b'

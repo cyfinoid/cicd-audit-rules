@@ -1,0 +1,21 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.full-git-history
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: INFO
+    message: >-
+      The pipeline fetches the full repository history (GIT_DEPTH: 0). Full
+      history widens what a compromised job can learn (past commits, deleted
+      secrets in history) and slows pipelines. Fetch a shallow clone unless a
+      task genuinely needs the history.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/pipelines/settings.html
+    pattern-regex: 'GIT_DEPTH:\s*[''\"]?0[''\"]?'
+

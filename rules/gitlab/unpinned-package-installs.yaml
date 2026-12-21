@@ -1,0 +1,37 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.unpinned-package-installs
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A script installs packages by name without an exact version (npm
+      install <pkg>, pip install <pkg>). Unpinned installs resolve to
+      whatever the registry serves at run time - a compromised or typosquatted
+      package executes with this job's credentials. Use lockfiles (npm ci,
+      pip install -r) or exact version/hash pins.
+    metadata:
+      category: security
+      technology: [gitlab-ci, npm, pypi]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/
+    pattern-either:
+      - patterns:
+          - pattern-regex: '(npm\s+(?:install|i)\b|yarn\s+add\b|pnpm\s+add\b|pip3?\s+install\s+[A-Za-z0-9_]|uv\s+pip\s+install\s+[A-Za-z0-9_])'
+          - pattern-inside: |
+              script:
+                - ...
+      - patterns:
+          - pattern-regex: '(npm\s+(?:install|i)\b|yarn\s+add\b|pnpm\s+add\b|pip3?\s+install\s+[A-Za-z0-9_]|uv\s+pip\s+install\s+[A-Za-z0-9_])'
+          - pattern-inside: |
+              before_script:
+                - ...
+      - patterns:
+          - pattern-regex: '(npm\s+(?:install|i)\b|yarn\s+add\b|pnpm\s+add\b|pip3?\s+install\s+[A-Za-z0-9_]|uv\s+pip\s+install\s+[A-Za-z0-9_])'
+          - pattern-inside: |
+              after_script:
+                - ...
+

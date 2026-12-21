@@ -1,0 +1,48 @@
+# Unit tests for rules/github/checkout-untrusted-ref.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-untrusted-ref:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.pwn-request.checkout-untrusted-ref
+      - uses: some-action/some-checkout@v1  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      # ruleid: cicd-audit-rules.pwn-request.checkout-untrusted-ref
+      - uses: some-action/another@v2  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/merge
+      # ruleid: cicd-audit-rules.pwn-request.checkout-untrusted-ref
+      - uses: some-action/other@v3  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          repository: ${{ github.event.workflow_run.head_repository.full_name }}
+          ref: ${{ github.event.workflow_run.head_branch }}
+      # ok: cicd-audit-rules.pwn-request.checkout-untrusted-ref
+      - uses: some-action/fine@v4  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          ref: ${{ github.sha }}
+      # ok: cicd-audit-rules.pwn-request.checkout-untrusted-ref
+      - uses: some-action/also-fine@v4  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          fetch-depth: 0
+
+  # ------------------------------------------------------------------
+  # allow-unsafe-pr-checkout: explicit opt-in to unprotected fork checkout
+  # ------------------------------------------------------------------
+  bad-unsafe-optin:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.pwn-request.checkout-untrusted-ref
+      - uses: actions/checkout@v7  # nosemgrep: pull-request-target-code-checkout.pull-request-target-code-checkout, github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+
+  # ------------------------------------------------------------------
+  # outdated-checkout-version: releases predating the July 2026 backport
+  # ------------------------------------------------------------------

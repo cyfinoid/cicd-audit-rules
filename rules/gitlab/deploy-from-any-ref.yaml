@@ -1,0 +1,28 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.deploy-from-any-ref
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      A deploy/release job is not limited to the default branch, tags or
+      protected refs (no rules/only/except restricting it). Any branch - and
+      potentially merge-request code - can reach the production deployment
+      and its credentials. Add rules restricting the job to protected refs,
+      and protect the environment in project settings.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/environments/
+    patterns:
+      - pattern: |
+          $JOBNAME: $BODY
+      - metavariable-regex:
+          metavariable: $JOBNAME
+          regex: '(?i).*(deploy|release|publish).*'
+      - pattern-not-regex: '(?m)^\s*(rules|only|except|workflow):'
+

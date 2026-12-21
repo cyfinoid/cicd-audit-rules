@@ -1,0 +1,26 @@
+# Unit tests for rules/github/self-hosted-runner.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-self-hosted:
+    # ruleid: cicd-audit-rules.privilege.self-hosted-runner
+    runs-on: self-hosted
+    steps:
+      - run: echo hi
+  bad-self-hosted-matrix:
+    # ruleid: cicd-audit-rules.privilege.self-hosted-runner
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - run: echo hi
+  good-github-runner:
+    # ok: cicd-audit-rules.privilege.self-hosted-runner
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
+
+  # ------------------------------------------------------------------
+  # spoofable-actor-gate: authorization via spoofable conditions
+  # ------------------------------------------------------------------

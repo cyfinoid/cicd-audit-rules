@@ -1,0 +1,33 @@
+# GitHub Actions check: untrusted-inputs-in-run (cicd-audit-rules.injection.untrusted-inputs-in-run)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.injection.untrusted-inputs-in-run
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      A workflow interpolates its workflow_dispatch / workflow_call inputs
+      directly into a run script. Dispatchers have write access today, but
+      reusable workflows (workflow_call) inherit the calling workflow's trust:
+      if an unprivileged-triggered workflow calls this one passing event data
+      as inputs, the input value becomes part of the command. Route inputs
+      through step env vars and read them as quoted shell variables instead.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://securitylab.github.com/research/github-actions-untrusted-input/
+    patterns:
+      - pattern: |
+          run: $RUN
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*(\$\{\{\s*inputs\.|\$\{\{\s*github\.event\.inputs\.).*'
+      - pattern-not-inside: |
+          runs:
+            ...
+            using: composite
+            ...
+            steps:
+              ...

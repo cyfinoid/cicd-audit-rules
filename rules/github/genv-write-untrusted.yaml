@@ -1,0 +1,29 @@
+# GitHub Actions check: genv-write-untrusted (cicd-audit-rules.injection.genv-write-untrusted)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.injection.genv-write-untrusted
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      Untrusted event data is written to $GITHUB_ENV or $GITHUB_OUTPUT.
+      Values stored there are exposed to later steps as environment
+      variables and via the env/outputs contexts - downstream steps and
+      actions may interpolate them into commands or treat them as trusted
+      workflow data, turning untrusted input into code execution. Write
+      only fixed values, or sanitize against a strict allowlist first.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://securitylab.github.com/research/github-actions-untrusted-input/
+    patterns:
+      - pattern: |
+          run: $RUN
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*(GITHUB_ENV|GITHUB_OUTPUT).*'
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*\$\{\{\s*github\.(?:head_ref|event\.(?:pull_request\.(?:title|body|head\.(?:ref|label))|issue\.(?:title|body)|comment\.body|commit_comment\.body|review\.body|discussion\.(?:title|body)|discussion_comment\.body|(?:head_commit|commits\[[0-9]+\])\.(?:message|author\.(?:name|email)|committer\.(?:name|email))|changelog\.[a-z_.]+|pages\.[a-z_.]+|label\.name|milestone\.(?:title|description)|client_payload\.[a-z_.]+|workflow_run\.(?:head_branch|head_commit\.message)))\s*\}\}.*'

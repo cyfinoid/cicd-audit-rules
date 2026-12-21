@@ -1,0 +1,27 @@
+# Unit tests for rules/github/event-head-context-in-env.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-head-context-env:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make lint
+        # ruleid: cicd-audit-rules.pwn-request.event-head-context-in-env
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+      - run: make build
+        # ruleid: cicd-audit-rules.pwn-request.event-head-context-in-env
+        env:
+          FORK_BRANCH: ${{ github.head_ref }}
+      # ok: cicd-audit-rules.pwn-request.event-head-context-in-env
+      - run: echo "Thanks, $PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+      # ok: cicd-audit-rules.pwn-request.event-head-context-in-env
+      - run: echo "$SHA"
+        env:
+          SHA: ${{ github.sha }}

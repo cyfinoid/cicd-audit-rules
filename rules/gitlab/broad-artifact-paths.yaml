@@ -1,0 +1,25 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.broad-artifact-paths
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      A job uploads the whole workspace (., ./, $CI_PROJECT_DIR) or all
+      untracked files as artifacts. That sweeps in whatever earlier steps
+      left behind - credentials written to disk, .env files, caches - and
+      publishes them as downloadable artifacts. List explicit output paths.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/jobs/job_artifacts.html
+    patterns:
+      - pattern: |
+          artifacts:
+            ...
+            paths: $PATHS
+            ...
+      - metavariable-regex:
+          metavariable: $PATHS
+          regex: '(?s).*(- [''\"]?(\.|\./|\$\{?CI_PROJECT_DIR)|untracked:\s*true).*'
+

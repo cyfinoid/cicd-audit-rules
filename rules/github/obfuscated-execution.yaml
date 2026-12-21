@@ -1,0 +1,29 @@
+# GitHub Actions check: obfuscated-execution (cicd-audit-rules.supply-chain.obfuscated-execution)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.supply-chain.obfuscated-execution
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A run step decodes base64 content and pipes it into a shell or evals it.
+      Decode-then-execute is a classic obfuscation pattern for hiding
+      malicious commands from review - the executed payload is invisible in
+      the workflow diff. Replace with an explicit script under version
+      control; if content must be transported encoded, decode it to a file,
+      inspect it, and execute that file.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: HIGH
+      references:
+        - https://securitylab.github.com/research/github-actions-untrusted-input/
+    patterns:
+      - pattern: |
+          run: $RUN
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*base64\s+(-d|-D|--decode).*'
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*(\|\s*(sudo\s+)?(/usr/bin/)?(ba|z|da|k)?sh\b|\beval\s*\().*'

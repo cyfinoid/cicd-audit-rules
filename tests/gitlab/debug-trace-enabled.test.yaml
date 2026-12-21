@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/debug-trace-enabled.yaml.
+
+debug-trace-bad-1:
+  stage: build
+  variables:
+  # ruleid: cicd-audit-rules.gitlab-ci.debug-trace-enabled
+    CI_DEBUG_TRACE: True
+  script:
+    - make
+
+debug-trace-good-2:
+  stage: build
+  variables:
+    CI_DEBUG_TRACE: false
+  script:
+    - make
+

@@ -1,0 +1,14 @@
+# Unit tests for rules/gitlab/allow-failure-on-critical.yaml.
+
+allow-failure-security-scan-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.allow-failure-on-critical
+  allow_failure: true
+  script:
+    - ../scan.sh
+
+allow-failure-security-scan-good-2:
+  stage: build
+  script:
+    - ../scan.sh
+

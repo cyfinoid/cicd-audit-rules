@@ -1,0 +1,38 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.untrusted-variable-eval
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      A script evaluates attacker-controllable predefined variables (commit
+      message, branch name, merge request title) with eval, sh -c, python -c
+      or node -e. Those values are chosen by whoever pushes or opens the
+      merge request; re-parsing them as code executes their syntax with the
+      job's credentials. Pass the value as an argument to a fixed script and
+      validate it before use.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/variables/
+    pattern-either:
+      - patterns:
+          - pattern-regex: '(?:eval\b|(?:ba|z)?sh\s+-c\b|python3?\s+-c\b|node\s+-e\b)[^\n]*\$(CI_COMMIT_(MESSAGE|TITLE|DESCRIPTION|TAG_MESSAGE|BRANCH|REF_NAME|AUTHOR)|CI_MERGE_REQUEST_(TITLE|DESCRIPTION|SOURCE_BRANCH_NAME))'
+          - pattern-inside: |
+              script:
+                - ...
+      - patterns:
+          - pattern-regex: '(?:eval\b|(?:ba|z)?sh\s+-c\b|python3?\s+-c\b|node\s+-e\b)[^\n]*\$(CI_COMMIT_(MESSAGE|TITLE|DESCRIPTION|TAG_MESSAGE|BRANCH|REF_NAME|AUTHOR)|CI_MERGE_REQUEST_(TITLE|DESCRIPTION|SOURCE_BRANCH_NAME))'
+          - pattern-inside: |
+              before_script:
+                - ...
+      - patterns:
+          - pattern-regex: '(?:eval\b|(?:ba|z)?sh\s+-c\b|python3?\s+-c\b|node\s+-e\b)[^\n]*\$(CI_COMMIT_(MESSAGE|TITLE|DESCRIPTION|TAG_MESSAGE|BRANCH|REF_NAME|AUTHOR)|CI_MERGE_REQUEST_(TITLE|DESCRIPTION|SOURCE_BRANCH_NAME))'
+          - pattern-inside: |
+              after_script:
+                - ...
+

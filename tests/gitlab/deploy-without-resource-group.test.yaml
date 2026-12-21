@@ -1,0 +1,18 @@
+# Unit tests for rules/gitlab/deploy-without-resource-group.yaml.
+
+  # ruleid: cicd-audit-rules.gitlab-ci.deploy-without-resource-group
+deploy-resource-group-bad-1:
+  stage: build
+  script:
+    - ./deploy.sh prod
+
+deploy-resource-group-good-2:
+  stage: build
+  resource_group: production
+  tags:
+  - deploy-runner
+  rules:
+  - if: '$CI_COMMIT_TAG'
+  script:
+    - ./deploy.sh prod
+

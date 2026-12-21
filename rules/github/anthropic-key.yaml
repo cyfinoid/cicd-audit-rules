@@ -1,0 +1,17 @@
+# GitHub Actions check: anthropic-key (cicd-audit-rules.secrets.anthropic-key)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.anthropic-key
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like an Anthropic API key (sk-ant-...) is committed in
+      this workflow. Rotate it and move it to secrets context (${{ secrets.* }}).
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'sk-ant-[A-Za-z0-9_-]{24,}'

@@ -1,0 +1,29 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.allow-failure-on-critical
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A deploy/release/security job sets allow_failure: true, so the pipeline
+      passes green even when the deployment or scan fails. Remove the flag
+      from critical jobs, or split the best-effort part into a separate
+      non-critical job.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/jobs/job_control.html
+    patterns:
+      - pattern: |
+          allow_failure: true
+      - pattern-inside: |
+          $JOBNAME:
+            ...
+      - metavariable-regex:
+          metavariable: $JOBNAME
+          regex: '(?i).*(deploy|release|publish|scan|security|audit|sast|secret|trivy|grype|osv).*'
+

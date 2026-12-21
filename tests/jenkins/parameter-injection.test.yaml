@@ -1,0 +1,31 @@
+# Unit tests for rules/jenkins/parameter-injection.yaml (generic mode, Jenkinsfile content).
+
+pipeline {
+  agent any
+  parameters {
+    string(name: 'BRANCH', defaultValue: 'main')
+  }
+  stages {
+    stage('deploy') {
+      steps {
+        # ruleid: cicd-audit-rules.jenkins.parameter-injection
+        sh "echo deploying ${params.BRANCH}"
+      }
+    }
+  }
+}
+
+pipeline {
+  agent any
+  parameters {
+    string(name: 'BRANCH', defaultValue: 'main')
+  }
+  stages {
+    stage('deploy') {
+      steps {
+        # ok: cicd-audit-rules.jenkins.parameter-injection
+        sh 'echo deploying "$BRANCH_VALUE"'
+      }
+    }
+  }
+}

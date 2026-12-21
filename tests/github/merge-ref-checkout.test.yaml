@@ -1,0 +1,19 @@
+# Unit tests for rules/github/merge-ref-checkout.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-merge-ref:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.pwn-request.merge-ref-checkout
+      - run: git fetch origin refs/pull/${{ github.event.issue.number }}/merge
+      # (fetching refs/pull/N/head is safe only in unprivileged pull_request
+      #  workflows - that negative lives in samples/good/)
+
+  # ------------------------------------------------------------------
+  # event-head-context-in-env: PR head / workflow_run head context in env
+  # ------------------------------------------------------------------

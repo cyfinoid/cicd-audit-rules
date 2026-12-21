@@ -1,0 +1,25 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.short-sha-include
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      An include:project ref is an abbreviated commit SHA. Short SHAs are
+      ambiguous (commits can be crafted to share a prefix); pin includes to
+      the full 40-character commit SHA.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/includes/
+    patterns:
+      - pattern: |
+          include: $ENTRIES
+      - metavariable-regex:
+          metavariable: $ENTRIES
+          regex: '(?s).*ref[^0-9a-fA-F]{0,5}[0-9a-f]{7}([^0-9a-fA-F]|$).*'
+

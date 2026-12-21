@@ -1,0 +1,24 @@
+# Sample bad workflows - realistic attack scenarios the rules must flag.
+#
+# Each file demonstrates a documented GitHub Actions attack pattern with its
+# real-world shape. Expected findings per file are frozen in
+# samples/expected.json and enforced end-to-end by scripts/e2e.py.
+
+name: Preview Deploy
+on:
+  pull_request_target:
+    types: [labeled]
+permissions: write-all
+jobs:
+  preview:
+    if: github.event.label.name == 'preview'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2  # nosemgrep: github-actions-mutable-action-tag, pull-request-target-code-checkout
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          npm ci
+          npm run deploy-preview
+        env:
+          PREVIEW_TOKEN: ${{ secrets.PREVIEW_TOKEN }}

@@ -1,0 +1,44 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.error-suppressed-in-critical
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A deploy/release/security job suppresses command failures (|| true,
+      || exit 0, || :, set +e). The gate exists but silently passes when the
+      command fails. Let the command fail, or handle the specific recoverable
+      error explicitly instead of discarding every non-zero exit.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/jobs/job_control.html
+    pattern-either:
+      - patterns:
+          - pattern-regex: '(\|\|\s*(true|exit 0|:)|\bset\s+\+e\b)'
+          - pattern-inside: |
+              script:
+                - ...
+      - patterns:
+          - pattern-regex: '(\|\|\s*(true|exit 0|:)|\bset\s+\+e\b)'
+          - pattern-inside: |
+              before_script:
+                - ...
+      - patterns:
+          - pattern-regex: '(\|\|\s*(true|exit 0|:)|\bset\s+\+e\b)'
+          - pattern-inside: |
+              after_script:
+                - ...
+      - patterns:
+          - pattern-regex: '(\|\|\s*(true|exit 0|:)|\bset\s+\+e\b)'
+          - pattern-inside: |
+              $JOBNAME:
+                ...
+          - metavariable-regex:
+              metavariable: $JOBNAME
+              regex: '(?i).*(deploy|release|publish|scan|security|audit|sast|secret).*'
+

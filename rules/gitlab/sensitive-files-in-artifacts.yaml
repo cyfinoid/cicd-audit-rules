@@ -1,0 +1,26 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.sensitive-files-in-artifacts
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A job lists credential files in artifacts:paths: .env files, private
+      keys/certificates, kubeconfigs, Docker or npm credentials, or .ssh
+      state. Artifacts are downloadable by anyone with read access. Restrict
+      paths to build outputs and keep credential files out of the job
+      workspace.
+    metadata:
+      category: security
+      technology: [gitlab-ci, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/jobs/job_artifacts.html
+    patterns:
+      - pattern: |
+          artifacts:
+            ...
+            paths: $PATHS
+            ...
+      - metavariable-regex:
+          metavariable: $PATHS
+          regex: '(?s).*(\.env\b|\.ssh\b|id_rsa|id_ed25519|\.pem\b|\.p12\b|\.pfx\b|\b\.key\b|\.npmrc\b|\.netrc\b|\.git-credentials\b|\b\.aws\b|\b\.kube\b|kubeconfig).*'
+

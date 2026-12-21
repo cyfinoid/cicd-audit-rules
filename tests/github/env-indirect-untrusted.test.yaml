@@ -1,0 +1,30 @@
+# Unit tests for rules/github/env-indirect-untrusted.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-env-indirect:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.injection.env-indirect-untrusted
+      - run: echo "title=${{ env.PR_TITLE }}" > metadata.txt
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+      # ruleid: cicd-audit-rules.injection.env-indirect-untrusted
+      - run: echo "branch=$BRANCH" >> "$GITHUB_ENV"
+        env:
+          BRANCH: ${{ github.head_ref }}
+      # ok: cicd-audit-rules.injection.env-indirect-untrusted
+      - run: echo "title via shell var $PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+      # ok: cicd-audit-rules.injection.env-indirect-untrusted
+      - run: echo "build id ${{ env.BUILD_ID }}"
+        env:
+          BUILD_ID: ${{ github.sha }}
+
+  # ------------------------------------------------------------------
+  # untrusted-inputs-in-run: workflow_dispatch/call inputs into scripts
+  # ------------------------------------------------------------------

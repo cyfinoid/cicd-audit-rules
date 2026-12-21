@@ -1,0 +1,18 @@
+# GitHub Actions check: stripe-live-key (cicd-audit-rules.secrets.stripe-live-key)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.stripe-live-key
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like a Stripe live secret key (sk_live_/rk_live_...) is
+      committed in this workflow. Rotate it in the Stripe dashboard and move it
+      to secrets context.
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: '(sk|rk)_live_[A-Za-z0-9]{20,}'

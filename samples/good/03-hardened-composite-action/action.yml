@@ -1,0 +1,12 @@
+# Hardened composite action: caller-supplied inputs reach the script only
+# through environment variables, never through ${{ inputs.* }} interpolation.
+name: 'Greet contributor'
+description: 'Greets a contributor without injecting inputs into scripts'
+runs:
+  using: composite
+  steps:
+    - run: |
+        echo "Hello, $GREET_NAME"
+      shell: bash
+      env:
+        GREET_NAME: ${{ inputs.name }}

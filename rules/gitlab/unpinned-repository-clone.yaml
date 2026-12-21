@@ -1,0 +1,34 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.unpinned-repository-clone
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A script clones another repository or checks out a ref from a variable,
+      so the cloned code is whatever that ref serves at run time. Pin clones
+      to a full commit SHA and verify it before use.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/
+    pattern-either:
+      - patterns:
+          - pattern-regex: '(git\s+clone\b[^\n]*\$\{?[A-Z_]|git\s+checkout\b[^\n]*\$\{?[A-Z_])'
+          - pattern-inside: |
+              script:
+                - ...
+      - patterns:
+          - pattern-regex: '(git\s+clone\b[^\n]*\$\{?[A-Z_]|git\s+checkout\b[^\n]*\$\{?[A-Z_])'
+          - pattern-inside: |
+              before_script:
+                - ...
+
+  # ------------------------------------------------------------------
+  # Artifacts & Cache
+  # ------------------------------------------------------------------
+

@@ -1,0 +1,33 @@
+# GitHub Actions check: composite-inputs-in-run (cicd-audit-rules.injection.composite-inputs-in-run)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.injection.composite-inputs-in-run
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      A composite action interpolates its own inputs into a run script.
+      Composite actions are frequently invoked with event-derived values
+      (e.g. called from a pull_request_target workflow passing a PR title or
+      branch name), so inputs must be treated as untrusted shell content.
+      Have the caller pass inputs via env: and read them as quoted
+      environment variables inside the script instead.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: LOW
+      references:
+        - https://securitylab.github.com/research/github-actions-untrusted-input/
+    patterns:
+      - pattern: |
+          run: $RUN
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*\$\{\{\s*inputs\..*'
+      - pattern-inside: |
+          runs:
+            ...
+            using: composite
+            ...
+            steps:
+              ...

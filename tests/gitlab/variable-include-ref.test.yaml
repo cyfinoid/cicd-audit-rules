@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/variable-include-ref.yaml.
+
+variable-include-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.variable-include-ref
+  include:
+    - project: acme/templates
+      ref: $TEMPLATE_REF
+  script:
+
+variable-include-good-2:
+  stage: build
+  include:
+    - project: acme/templates
+      ref: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
+  script:
+

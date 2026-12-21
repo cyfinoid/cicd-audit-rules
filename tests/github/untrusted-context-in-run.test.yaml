@@ -1,0 +1,52 @@
+# Unit tests for rules/github/untrusted-context-in-run.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-run-injection:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: |  # nosemgrep: run-shell-injection.run-shell-injection
+          echo "PR title: ${{ github.event.pull_request.title }}"
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: echo "${{ github.event.comment.body }}"  # nosemgrep: run-shell-injection.run-shell-injection
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: deploy "${{ github.head_ref }}"  # nosemgrep: run-shell-injection.run-shell-injection
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: |  # nosemgrep: run-shell-injection.run-shell-injection
+          echo "${{ github.event.commits[0].message }}"
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: echo "author ${{ github.event.head_commit.author.name }}"  # nosemgrep: run-shell-injection.run-shell-injection
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: process "${{ github.event.client_payload.command }}"
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: branch "${{ github.event.workflow_run.head_branch }}"  # nosemgrep: run-shell-injection.run-shell-injection
+      # ok: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: echo "PR number ${{ github.event.pull_request.number }}"
+      # ok: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: echo "SHA ${{ github.sha }}"
+      # ok: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: echo "safe via env var $PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+
+  # ------------------------------------------------------------------
+  # untrusted-context-in-action-input: event data into action inputs
+  # ------------------------------------------------------------------
+  bad-genv-write:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: echo "COMMENT=${{ github.event.comment.body }}" >> "$GITHUB_ENV"  # nosemgrep: run-shell-injection.run-shell-injection
+      # ruleid: cicd-audit-rules.injection.untrusted-context-in-run
+      - run: echo "ref=${{ github.head_ref }}" >> "$GITHUB_OUTPUT"  # nosemgrep: run-shell-injection.run-shell-injection
+      - run: echo "SHA=${{ github.sha }}" >> "$GITHUB_ENV"
+      - run: echo "VERSION=$SAFE_VERSION" >> "$GITHUB_ENV"
+
+  # ------------------------------------------------------------------
+  # env-indirect-untrusted: untrusted env value read back via ${{ env.* }}
+  # or persisted to env/output files
+  # ------------------------------------------------------------------

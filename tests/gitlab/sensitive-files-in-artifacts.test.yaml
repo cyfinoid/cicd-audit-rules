@@ -1,0 +1,20 @@
+# Unit tests for rules/gitlab/sensitive-files-in-artifacts.yaml.
+
+sensitive-artifacts-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.sensitive-files-in-artifacts
+  artifacts:
+    paths:
+      - .env
+      - dist/
+  script:
+    - make
+
+sensitive-artifacts-good-2:
+  stage: build
+  artifacts:
+    paths:
+      - dist/
+  script:
+    - make
+

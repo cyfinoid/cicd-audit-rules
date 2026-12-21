@@ -1,0 +1,32 @@
+# Unit tests for rules/github/spoofable-actor-gate.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-spoofable-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        # ruleid: cicd-audit-rules.privilege.spoofable-actor-gate
+        if: github.actor == 'alice'
+      - run: ./deploy.sh
+        # ruleid: cicd-audit-rules.privilege.spoofable-actor-gate
+        if: contains(github.event.comment.body, '/deploy')
+      - run: ./deploy.sh
+        # ruleid: cicd-audit-rules.privilege.spoofable-actor-gate
+        if: github.event.pull_request.author_association == 'MEMBER'
+      - run: ./deploy.sh
+        # ruleid: cicd-audit-rules.privilege.spoofable-actor-gate
+        if: github.triggering_actor == 'dependabot[bot]'
+      # ok: cicd-audit-rules.privilege.spoofable-actor-gate
+      - run: ./build.sh
+        if: github.event.pull_request.merged == true
+      # ok: cicd-audit-rules.privilege.spoofable-actor-gate
+      - run: ./report.sh
+        if: needs.lint.result == 'success'
+
+  # ------------------------------------------------------------------
+  # secrets-in-run: secrets interpolated directly into run scripts
+  # ------------------------------------------------------------------

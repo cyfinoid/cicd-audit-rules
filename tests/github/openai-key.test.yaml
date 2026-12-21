@@ -1,0 +1,35 @@
+# Unit tests for rules/github/openai-key.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "token ghp_RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA in use"  # gitleaks:allow
+      - run: echo "fgpat github_pat_AAAAAAAAAAAAAAAAAAAAAA_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCCC"  # gitleaks:allow
+      - run: echo "aws AKIAIOSFODNN7EXAMPLE"  # gitleaks:allow
+      - run: echo "glpat-AAAAAAAAAAAAAAAAAAAA"  # gitleaks:allow
+      - run: echo "//registry.npmjs.org/:_authToken=npm_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" >> ~/.npmrc  # gitleaks:allow
+      - run: echo "pypi-AAAAAAAAAAAAAAAAAAAAA" > ~/.pypirc  # gitleaks:allow
+      - run: echo "slack xoxb-000000000000-0000000000000-abcdefghijklmnopqrst"  # gitleaks:allow
+      - run: curl -X POST 'https://hooks.slack.com/services/T00000000/B000000000/AAAAAAAAAAAAAAAAAAAAAAAA' -d 'text=done'  # gitleaks:allow  # nosemgrep: generic.secrets.security.detected-slack-webhook.detected-slack-webhook
+      - run: curl -X POST 'https://discord.com/api/webhooks/0000000000000000000/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' -d 'content=done'  # gitleaks:allow
+      - run: echo "stripe sk_live_AAAAAAAAAAAAAAAAAAAAAAAA"  # gitleaks:allow  # nosemgrep: generic.secrets.security.detected-stripe-api-key.detected-stripe-api-key
+      - run: echo "gkey AIzaSyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"  # gitleaks:allow
+      # ruleid: cicd-audit-rules.secrets.openai-key
+      - run: echo "openai sk-AAAAAAAAAAAAAAAAAAAAT3BlbkFJBBBBBBBBBBBBBBBBBBBB"  # gitleaks:allow
+      - run: echo "anthropic sk-ant-api03-AAAAAAAAAAAAAAAAAAAAAAAA"  # gitleaks:allow
+      - run: echo "sendgrid SG.AAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"  # gitleaks:allow
+      - run: echo "runner glrt-AAAAAAAAAAAAAAAAAAAAA registered"  # gitleaks:allow
+      - run: echo "trigger glptt-BBBBBBBBBBBBBBBBBBBBBBBB accepted"  # gitleaks:allow
+      - run: echo "runner auth via $CI_JOB_TOKEN"
+      - run: echo "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N"  # gitleaks:allow  # nosemgrep: generic.secrets.security.detected-jwt-token.detected-jwt-token
+      - run: |
+          cat > key.pem <<'KEYEOF'
+          -----BEGIN RSA PRIVATE KEY----- # nosemgrep: generic.secrets.security.detected-private-key.detected-private-key
+          MIIEpAIBAAKCAQEA000000000000000000000000000000000000000000000000
+          KEYEOF
+      - run: git clone https://ci-bot:s3cr3tPa55@github.example.com/acme/repo.git  # gitleaks:allow

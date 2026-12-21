@@ -1,0 +1,21 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.forwarded-pipeline-variables
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A trigger job sets forward:pipeline_variables: true, forwarding every
+      variable of the upstream pipeline into the child pipeline. Upstream
+      variables may include merge-request-provided values; forward only what
+      the child needs, or drop the flag.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/pipelines/downstream_pipelines.html
+    pattern-regex: '(?i)pipeline_variables:\s*true'
+

@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/docker-socket-exposed.yaml.
+
+docker-socket-bad-1:
+  stage: build
+  variables:
+  # ruleid: cicd-audit-rules.gitlab-ci.docker-socket-exposed
+    DOCKER_HOST: unix:///var/run/docker.sock
+  script:
+    - docker build -t app .
+
+docker-socket-good-2:
+  stage: build
+  variables:
+    DOCKER_HOST: tcp://dind:2376
+  script:
+    - docker build -t app .
+

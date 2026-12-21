@@ -1,0 +1,23 @@
+# Unit tests for rules/github/genv-write-untrusted.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-genv-write:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.injection.genv-write-untrusted
+      - run: echo "COMMENT=${{ github.event.comment.body }}" >> "$GITHUB_ENV"  # nosemgrep: run-shell-injection.run-shell-injection
+      # ruleid: cicd-audit-rules.injection.genv-write-untrusted
+      - run: echo "ref=${{ github.head_ref }}" >> "$GITHUB_OUTPUT"  # nosemgrep: run-shell-injection.run-shell-injection
+      # ok: cicd-audit-rules.injection.genv-write-untrusted
+      - run: echo "SHA=${{ github.sha }}" >> "$GITHUB_ENV"
+      # ok: cicd-audit-rules.injection.genv-write-untrusted
+      - run: echo "VERSION=$SAFE_VERSION" >> "$GITHUB_ENV"
+
+  # ------------------------------------------------------------------
+  # env-indirect-untrusted: untrusted env value read back via ${{ env.* }}
+  # or persisted to env/output files
+  # ------------------------------------------------------------------

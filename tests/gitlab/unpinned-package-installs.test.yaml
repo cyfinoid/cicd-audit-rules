@@ -1,0 +1,16 @@
+# Unit tests for rules/gitlab/unpinned-package-installs.yaml.
+
+unpinned-installs-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.unpinned-package-installs
+    - npm install lodash
+  # ruleid: cicd-audit-rules.gitlab-ci.unpinned-package-installs
+    - pip install requests
+
+unpinned-installs-good-2:
+  stage: build
+  script:
+    - npm ci
+    - pip install -r requirements.txt
+

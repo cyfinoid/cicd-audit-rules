@@ -1,0 +1,31 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.unpinned-component
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: ERROR
+    message: >-
+      A CI/CD component is included at a moving ref (~latest, main, master,
+      dev): the component author's next push changes what runs in your
+      pipeline. Include components with a full semantic version or commit
+      SHA (component: path@1.2.3 / @sha). Components without any @version
+      suffix are also moving refs.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/components/
+    patterns:
+      - pattern: |
+          include: $ENTRIES
+      - metavariable-regex:
+          metavariable: $ENTRIES
+          regex: '(?s).*component[''\"]?\s*:[^@\n]*(@(~latest|main|master|dev)|[^@\n]*\s$|[^@\n]*$).*'
+
+  # ------------------------------------------------------------------
+  # Secrets & Identity
+  # ------------------------------------------------------------------
+

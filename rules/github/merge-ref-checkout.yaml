@@ -1,0 +1,42 @@
+# GitHub Actions check: merge-ref-checkout (cicd-audit-rules.pwn-request.merge-ref-checkout)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.pwn-request.merge-ref-checkout
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      refs/pull/N/merge is a mutable ref: code can change between approval
+      and execution, so an attacker can push a malicious commit after a
+      maintainer has reviewed or commented. Check out the exact reviewed head
+      SHA and abort if the pull request was updated after approval.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    patterns:
+      - pattern: |
+          run: $RUN
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*refs/pull/.*'
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on:
+                    ...
+                    $TRIGGER: ...
+                    ...
+              - metavariable-regex:
+                  metavariable: $TRIGGER
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on: $EVENTS
+              - metavariable-regex:
+                  metavariable: $EVENTS
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'

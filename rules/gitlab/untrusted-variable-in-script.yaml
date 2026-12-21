@@ -1,0 +1,38 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.untrusted-variable-in-script
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A script uses a predefined GitLab variable that an outsider controls
+      (commit message/title/branch, merge request title/description/labels).
+      The runner hands the script to the shell, which expands the variable:
+      a crafted commit message or branch name becomes shell syntax in a job
+      that may run on a protected runner with secrets. Quote the variable,
+      validate it against a strict allowlist, or avoid interpolating it.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/variables/
+    pattern-either:
+      - patterns:
+          - pattern-regex: '\$(CI_MERGE_REQUEST_(TITLE|DESCRIPTION|SOURCE_BRANCH_NAME|TARGET_BRANCH_NAME|LABELS)|CI_COMMIT_(MESSAGE|TITLE|DESCRIPTION|TAG_MESSAGE|BRANCH|REF_NAME|AUTHOR))'
+          - pattern-inside: |
+              script:
+                - ...
+      - patterns:
+          - pattern-regex: '\$(CI_MERGE_REQUEST_(TITLE|DESCRIPTION|SOURCE_BRANCH_NAME|TARGET_BRANCH_NAME|LABELS)|CI_COMMIT_(MESSAGE|TITLE|DESCRIPTION|TAG_MESSAGE|BRANCH|REF_NAME|AUTHOR))'
+          - pattern-inside: |
+              before_script:
+                - ...
+      - patterns:
+          - pattern-regex: '\$(CI_MERGE_REQUEST_(TITLE|DESCRIPTION|SOURCE_BRANCH_NAME|TARGET_BRANCH_NAME|LABELS)|CI_COMMIT_(MESSAGE|TITLE|DESCRIPTION|TAG_MESSAGE|BRANCH|REF_NAME|AUTHOR))'
+          - pattern-inside: |
+              after_script:
+                - ...
+

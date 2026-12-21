@@ -1,0 +1,47 @@
+# GitHub Actions check: custom-checkout-command (cicd-audit-rules.pwn-request.custom-checkout-command)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.pwn-request.custom-checkout-command
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A run step fetches code (git clone/fetch, gh pr checkout, gh repo clone)
+      using untrusted event context. actions/checkout's fork protections are
+      implemented inside the action itself - direct CLI invocations bypass
+      them entirely, so a privileged trigger can end up executing fork code
+      with repository secrets and a write token. Check out the base ref
+      instead, or move execution to an unprivileged context.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    patterns:
+      - pattern: |
+          run: $RUN
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*(git\s+clone|git\s+fetch\b|gh\s+pr\s+checkout|gh\s+repo\s+clone).*'
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*(github\.event\.|refs/pull/).*'
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on:
+                    ...
+                    $TRIGGER: ...
+                    ...
+              - metavariable-regex:
+                  metavariable: $TRIGGER
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'
+          - patterns:
+              - pattern-inside: |
+                  ...
+                  on: $EVENTS
+              - metavariable-regex:
+                  metavariable: $EVENTS
+                  regex: '^(pull_request_target|workflow_run|issue_comment|repository_dispatch)$'

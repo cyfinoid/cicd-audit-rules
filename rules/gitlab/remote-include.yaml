@@ -1,0 +1,26 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.remote-include
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      The pipeline includes configuration from a remote URL. The included
+      file defines what jobs run with this project's runners and variables;
+      anyone controlling that URL controls the pipeline. Prefer
+      include:project pinned to a commit SHA in a repository you control.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/includes/
+    patterns:
+      - pattern: |
+          include: $ENTRIES
+      - metavariable-regex:
+          metavariable: $ENTRIES
+          regex: '(?s).*remote[''\"]?\s*:.*'
+

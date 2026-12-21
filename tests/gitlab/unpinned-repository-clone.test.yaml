@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/unpinned-repository-clone.yaml.
+
+unpinned-clone-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.unpinned-repository-clone
+    - git clone -b $SHARED_LIB_BRANCH https://gitlab.example.com/acme/shared-lib.git
+
+unpinned-clone-good-2:
+  stage: build
+  script:
+    - git clone https://gitlab.example.com/acme/shared-lib.git && git -C shared-lib checkout a1b2c3d4
+

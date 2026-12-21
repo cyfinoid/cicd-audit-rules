@@ -1,0 +1,38 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.image-without-digest-deploy
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A deploy/release/publish job runs its image pinned by tag but not by
+      digest: the tag can be re-pushed with different content between review
+      and deployment. Pin deployment images by digest
+      (image@sha256:...).
+    metadata:
+      category: security
+      technology: [gitlab-ci, containers]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/docker/custom_images.html
+    patterns:
+      - pattern: |
+          image: $IMG
+      - metavariable-pattern:
+          metavariable: $IMG
+          language: yaml
+          patterns:
+            - pattern-regex: '^[^@\n]*$'
+      - pattern-inside: |
+          $JOBNAME:
+            ...
+      - metavariable-regex:
+          metavariable: $JOBNAME
+          regex: '(?i).*(deploy|release|publish).*'
+
+  # ------------------------------------------------------------------
+  # Supply Chain (scripts)
+  # ------------------------------------------------------------------
+

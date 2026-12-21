@@ -1,0 +1,37 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.input-interpolation-in-script
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      A job interpolates a pipeline input into its script with
+      $[[ inputs.name ]]. Inputs are substituted into the configuration text
+      before the job runs, so a value containing quotes, semicolons or
+      $(...) becomes part of the command. Pass the input through a job
+      variable and quote it in the script, or restrict it with options:/regex:.
+    metadata:
+      category: security
+      technology: [gitlab-ci]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/inputs/
+    pattern-either:
+      - patterns:
+          - pattern-regex: '\$\[\[\s*inputs\.'
+          - pattern-inside: |
+              script:
+                - ...
+      - patterns:
+          - pattern-regex: '\$\[\[\s*inputs\.'
+          - pattern-inside: |
+              before_script:
+                - ...
+      - patterns:
+          - pattern-regex: '\$\[\[\s*inputs\.'
+          - pattern-inside: |
+              after_script:
+                - ...
+

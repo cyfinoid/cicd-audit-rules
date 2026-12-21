@@ -1,0 +1,19 @@
+# GitHub Actions check: gitlab-runner-token (cicd-audit-rules.secrets.gitlab-runner-token)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.gitlab-runner-token
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like a GitLab runner authentication token (glrt-...)
+      is committed in this workflow. A runner token lets anyone register and
+      impersonate the runner. Revoke it in project settings and reference it
+      via secrets context.
+    metadata:
+      category: security
+      technology: [github-actions, secrets, gitlab]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/runners/
+    pattern-regex: 'glrt-[A-Za-z0-9_-]{20,}'

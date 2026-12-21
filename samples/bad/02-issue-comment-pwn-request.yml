@@ -1,0 +1,22 @@
+# Comment-triggered deploy (the Wiz "unprotected privileged trigger"
+# scenario): anyone can comment, the merge ref is mutable, the checkout is a
+# legacy SHA predating the fork-checkout backport, and the comment body is
+# the authorization check.
+name: Deploy on comment
+on:
+  issue_comment:
+    types: [created]
+permissions: write-all
+jobs:
+  deploy:
+    if: contains(github.event.comment.body, '/deploy')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/merge
+      - run: |
+          set -e
+          ./scripts/deploy-preview.sh
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}

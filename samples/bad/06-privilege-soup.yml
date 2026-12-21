@@ -1,0 +1,16 @@
+# Privilege soup: untrusted-reachable publish pipeline on a persistent
+# self-hosted runner, mutable container image, outdated checkout.
+name: Release
+on:
+  push:
+    tags: ['v*']
+jobs:
+  release:
+    runs-on: [self-hosted, linux]
+    container: node:20
+    steps:
+      - uses: actions/checkout@v4.1.0  # nosemgrep: github-actions-mutable-action-tag
+      - run: |
+          npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

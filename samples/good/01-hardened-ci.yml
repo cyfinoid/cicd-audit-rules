@@ -1,0 +1,27 @@
+# Hardened CI: unprivileged trigger, digest-pinned container, SHA-pinned
+# patched checkout without credential persistence, least-privilege token,
+# and untrusted data passed as env vars (never interpolated into scripts).
+name: CI
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/acme/ci-base@sha256:13b7e62e8df80264dbb7479957051f5960b2538cb1af173efc6b9c1e2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: |
+          npm ci
+          npm test
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}

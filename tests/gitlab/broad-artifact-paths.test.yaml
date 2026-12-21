@@ -1,0 +1,19 @@
+# Unit tests for rules/gitlab/broad-artifact-paths.yaml.
+
+broad-artifacts-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.broad-artifact-paths
+  artifacts:
+    paths:
+      - .
+  script:
+    - make
+
+broad-artifacts-good-2:
+  stage: build
+  artifacts:
+    paths:
+      - dist/
+  script:
+    - make
+

@@ -1,0 +1,19 @@
+# GitHub Actions check: aws-access-key (cicd-audit-rules.secrets.aws-access-key)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.aws-access-key
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like an AWS access key ID (AKIA/ASIA/...) is committed
+      in this workflow. Deactivate the key in IAM, clear it from history, and
+      switch to OIDC federation (actions/configure-aws-credentials with
+      role-to-assume) instead of long-lived keys.
+    metadata:
+      category: security
+      technology: [github-actions, secrets, aws]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services
+    pattern-regex: '(A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}'

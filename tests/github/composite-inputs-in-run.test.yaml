@@ -1,0 +1,19 @@
+# Unit tests for rules/github/composite-inputs-in-run.yaml (one rule, its bad and good cases).
+
+
+on: push
+
+
+jobs:
+  bad-composite-inputs:
+    runs:
+      using: composite
+      steps:
+        # ruleid: cicd-audit-rules.injection.composite-inputs-in-run
+        - run: echo "Hello ${{ inputs.name }}"  # nosemgrep: run-shell-injection.run-shell-injection
+          shell: bash
+        # ok: cicd-audit-rules.injection.composite-inputs-in-run
+        - run: echo "Hello $INPUT_NAME"
+          shell: bash
+          env:
+            INPUT_NAME: ${{ inputs.name }}

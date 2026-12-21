@@ -1,0 +1,25 @@
+# Unit tests for rules/jenkins/curl-pipe-shell.yaml (generic mode, Jenkinsfile content).
+
+pipeline {
+  agent any
+  stages {
+    stage('install') {
+      steps {
+        # ruleid: cicd-audit-rules.jenkins.curl-pipe-shell
+        sh 'curl -sSL https://example.com/install.sh | bash'
+      }
+    }
+  }
+}
+
+pipeline {
+  agent any
+  stages {
+    stage('install') {
+      steps {
+        # ok: cicd-audit-rules.jenkins.curl-pipe-shell
+        sh 'curl -sSL https://example.com/install.sh -o install.sh'
+      }
+    }
+  }
+}

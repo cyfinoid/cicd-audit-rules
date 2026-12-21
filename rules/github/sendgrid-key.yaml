@@ -1,0 +1,17 @@
+# GitHub Actions check: sendgrid-key (cicd-audit-rules.secrets.sendgrid-key)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.sendgrid-key
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like a SendGrid API key (SG.xxx.yyy) is committed in
+      this workflow. Rotate it and move it to secrets context.
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}'

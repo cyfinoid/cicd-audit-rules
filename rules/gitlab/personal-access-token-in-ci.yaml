@@ -1,0 +1,21 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.personal-access-token-in-ci
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      The job authenticates with a personal access token (PRIVATE-TOKEN
+      header, glpat- token or a PAT-named variable). PATs are long-lived and
+      tied to a person; use the job's short-lived CI_JOB_TOKEN for API and
+      registry access, or a group-scoped token.
+    metadata:
+      category: security
+      technology: [gitlab-ci, secrets]
+      confidence: MEDIUM
+      references:
+        - https://docs.gitlab.com/ee/ci/jobs/ci_job_token.html
+    pattern-regex: '(?i)(PRIVATE-TOKEN:\s*\$|glpat-\$|\$\{?GITLAB_PAT\b|\bGITLAB_PAT\s*[:=])'
+

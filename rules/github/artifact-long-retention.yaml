@@ -1,0 +1,24 @@
+# GitHub Actions check: artifact-long-retention (cicd-audit-rules.privilege.artifact-long-retention)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.privilege.artifact-long-retention
+    languages: [yaml]
+    severity: INFO
+    message: >-
+      Artifacts are kept for more than 90 days. Long-lived artifacts broaden
+      the window in which embedded sensitive data (logs, dependency dumps,
+      debug output) stays downloadable by everyone with read access. Reduce
+      retention to the minimum the workflow actually needs.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/retention-periods-for-workflow-runs-and-artifacts
+    patterns:
+      - pattern: |
+          retention-days: $DAYS
+      - metavariable-regex:
+          metavariable: $DAYS
+          regex: '^(?:9[1-9]|[1-9][0-9]{2,})$'

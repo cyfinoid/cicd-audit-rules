@@ -1,0 +1,28 @@
+rules:
+  - id: cicd-audit-rules.gitlab-ci.insecure-image
+    languages: [yaml]
+    paths:
+      include:
+        - "**/.gitlab-ci.yml"
+        - "**/gitlab-ci.yml"
+    severity: WARNING
+    message: >-
+      The job image is referenced without a tag (implies latest) or with
+      :latest: whoever controls the registry can change the code this job
+      executes without any repo change. Pin the image to an immutable digest
+      (image@sha256:...) or at least a specific version tag.
+    metadata:
+      category: security
+      technology: [gitlab-ci, containers]
+      confidence: HIGH
+      references:
+        - https://docs.gitlab.com/ee/ci/docker/custom_images.html
+    patterns:
+      - pattern: |
+          image: $IMG
+      - metavariable-pattern:
+          metavariable: $IMG
+          language: yaml
+          patterns:
+            - pattern-regex: '(^([^/:]+/)*[^/:]+$)|(:latest$)'
+

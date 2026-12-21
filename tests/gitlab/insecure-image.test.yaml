@@ -1,0 +1,15 @@
+# Unit tests for rules/gitlab/insecure-image.yaml.
+
+insecure-image-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.insecure-image
+  image: node
+  script:
+    - node --version
+
+insecure-image-good-2:
+  stage: build
+  image: node:20
+  script:
+    - node --version
+

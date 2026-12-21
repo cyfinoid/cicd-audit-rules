@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/untrusted-variable-eval.yaml.
+
+untrusted-cmd-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.untrusted-variable-eval
+    - eval "deploy-tool --message '$CI_COMMIT_MESSAGE'"
+
+untrusted-cmd-good-2:
+  stage: build
+  script:
+    - deploy-tool --message "$COMMIT_MSG"
+

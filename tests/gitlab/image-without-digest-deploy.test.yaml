@@ -1,0 +1,15 @@
+# Unit tests for rules/gitlab/image-without-digest-deploy.yaml.
+
+image-digest-deploy-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.image-without-digest-deploy
+  image: registry.example.com/deployer:2.0
+  script:
+    - ./deploy.sh
+
+image-digest-deploy-good-2:
+  stage: build
+  image: registry.example.com/deployer@sha256:13b7e62e8df80264dbb7479957051f5960b2538cb1af173efc6b9c1e2
+  script:
+    - ./deploy.sh
+

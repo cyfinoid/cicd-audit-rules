@@ -1,0 +1,18 @@
+# GitHub Actions check: npm-token (cicd-audit-rules.secrets.npm-token)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.npm-token
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like an npm publish token (npm_...) is committed in
+      this workflow - it can publish malicious versions under your package
+      name. Revoke it and reference it via ${{ secrets.NODE_AUTH_TOKEN }}.
+    metadata:
+      category: security
+      technology: [github-actions, secrets, npm]
+      confidence: HIGH
+      references:
+        - https://docs.npmjs.com/about-access-tokens
+    pattern-regex: 'npm_[A-Za-z0-9]{36}'

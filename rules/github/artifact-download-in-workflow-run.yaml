@@ -1,0 +1,48 @@
+# GitHub Actions check: artifact-download-in-workflow-run (cicd-audit-rules.poisoning.artifact-download-in-workflow-run)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.poisoning.artifact-download-in-workflow-run
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      A workflow_run workflow downloads artifacts. Artifacts produced by the
+      triggering run may come from an unprivileged pull_request run of fork
+      code, and unlike the Actions cache there is no platform protection
+      marking them tainted. If any step executes, deploys or publishes
+      downloaded artifact content, this is an artifact poisoning chain -
+      rebuild from reviewed sources instead.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    pattern-either:
+      - patterns:
+          - pattern: |
+              uses: $USES
+          - metavariable-regex:
+              metavariable: $USES
+              regex: '(?i).*download-artifact.*'
+          - pattern-inside: |
+              ...
+              on:
+                ...
+                $TRIGGER: ...
+                ...
+          - metavariable-regex:
+              metavariable: $TRIGGER
+              regex: '^workflow_run$'
+      - patterns:
+          - pattern: |
+              uses: $USES
+          - metavariable-regex:
+              metavariable: $USES
+              regex: '(?i).*download-artifact.*'
+          - pattern-inside: |
+              ...
+              on: $EVENTS
+          - metavariable-regex:
+              metavariable: $EVENTS
+              regex: '^workflow_run$'

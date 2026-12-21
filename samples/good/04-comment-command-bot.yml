@@ -1,0 +1,32 @@
+# Comment-command bot done right (the safe counterpart of bad/02): no fork
+# checkout at all, the commenter's *current* permission is verified via the
+# API (not author_association or substring matching), PR data is consumed as
+# data through the API, and a mutable patched checkout tag keeps the fork
+# protections active.
+name: PR command bot
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  pull-requests: read
+jobs:
+  handle:
+    if: github.event.issue.pull_request != null
+    runs-on: ubuntu-latest
+    steps:
+      # patched mutable major: inherits checkout's fork protections by design
+      - uses: actions/checkout@v4.4.0  # nosemgrep: github-actions-mutable-action-tag
+        with:
+          persist-credentials: false
+      - name: Verify permission and read PR data via API
+        run: |
+          LEVEL=$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${COMMENTER}/permission" --jq '.permission')
+          if [ "$LEVEL" != "write" ] && [ "$LEVEL" != "admin" ]; then
+            echo "commenter lacks write access" >&2
+            exit 1
+          fi
+          gh pr diff "$PR_NUMBER" > pr.diff
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          PR_NUMBER: ${{ github.event.issue.number }}

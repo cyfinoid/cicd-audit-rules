@@ -1,0 +1,38 @@
+# Unit tests for rules/github/outdated-checkout-version.yaml (one rule, its bad and good cases).
+
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  bad-outdated-versions:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v1  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ruleid: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v1.2.3  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ruleid: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v2.5.1  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ruleid: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v3.6.0  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ruleid: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v4.3.0  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ruleid: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v5.0.4  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ruleid: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v6.0.0  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ok: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v4.4.0  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ok: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v4  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ok: cicd-audit-rules.pwn-request.outdated-checkout-version
+      - uses: actions/checkout@v7  # nosemgrep: github-actions-mutable-action-tag.github-actions-mutable-action-tag
+      # ok: cicd-audit-rules.pwn-request.outdated-checkout-version
+      # nosemgrep: cicd-audit-rules.pwn-request.sha-pinned-checkout-unverified
+      - uses: actions/checkout@8f4b7f84864484a7bf31766abe9204da3cbe65b3 # sha ref, not a version
+
+  # ------------------------------------------------------------------
+  # sha-pinned-checkout-unverified: SHA pin + untrusted-capable trigger
+  # ------------------------------------------------------------------

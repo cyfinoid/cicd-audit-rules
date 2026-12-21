@@ -1,0 +1,18 @@
+# GitHub Actions check: slack-token (cicd-audit-rules.secrets.slack-token)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.slack-token
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like a Slack token (xoxb-/xoxp-/xoxa-...) is committed
+      in this workflow. Revoke it in the Slack app settings and pass it via
+      ${{ secrets.* }}.
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'xox[abprs]-[A-Za-z0-9-]{10,}'

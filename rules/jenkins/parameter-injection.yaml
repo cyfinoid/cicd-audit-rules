@@ -1,0 +1,25 @@
+# Jenkins check: parameter-injection
+# Part of the actions-audit CI/CD review collection. Jenkinsfiles are Groovy,
+# which semgrep does not parse structurally - these rules run in generic
+# (text) mode, scoped to Jenkinsfile/Groovy files.
+
+paths:
+  include:
+    - "**/Jenkinsfile"
+    - "**/Jenkinsfile.*"
+    - "**/*.jenkinsfile"
+    - "**/*.groovy"
+
+rules:
+  - id: cicd-audit-rules.jenkins.parameter-injection
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      A sh/bat step interpolates a Jenkins parameter or change/branch variable (params.*, env.BRANCH_NAME, env.CHANGE_*) into the command string. Groovy interpolation happens before the shell runs: whoever controls the parameter (any user who can start the build, or an attacker-controlled branch name) executes shell syntax with the job's credentials. Pass the value through withCredentials/single-quoted environment assignment and validate it against an allowlist before use.
+    metadata:
+      category: security
+      technology: [jenkins, ci-cd]
+      confidence: MEDIUM
+      references:
+        - https://www.jenkins.io/doc/book/pipeline/syntax/
+    pattern-regex: '(?is)\bsh\b[^;]{0,200}?\$\{\s*params\.'

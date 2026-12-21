@@ -1,0 +1,25 @@
+# GitHub Actions check: outdated-checkout-version (cicd-audit-rules.pwn-request.outdated-checkout-version)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.pwn-request.outdated-checkout-version
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      This actions/checkout version predates the July 2026 fork-checkout
+      protections (backported in v2.8.0, v3.7.0, v4.4.0, v5.1.0, v6.1.0,
+      v7.0.0). Old releases fetch fork code without the platform's safety
+      checks when a workflow is triggered by pull_request_target or
+      workflow_run. Update to a patched release (or the latest mutable major).
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: MEDIUM
+      references:
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    patterns:
+      - pattern: |
+          uses: $USES
+      - metavariable-regex:
+          metavariable: $USES
+          regex: '(?i)actions/checkout@v(?:(?:1(?:\.[0-9]+){0,2})|(?:(?:2\.[0-7]|3\.[0-6]|4\.[0-3]|5\.0|6\.0)(?:\.[0-9]+)?))$'

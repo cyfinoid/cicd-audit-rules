@@ -1,0 +1,25 @@
+# Jenkins check: curl-pipe-shell
+# Part of the actions-audit CI/CD review collection. Jenkinsfiles are Groovy,
+# which semgrep does not parse structurally - these rules run in generic
+# (text) mode, scoped to Jenkinsfile/Groovy files.
+
+paths:
+  include:
+    - "**/Jenkinsfile"
+    - "**/Jenkinsfile.*"
+    - "**/*.jenkinsfile"
+    - "**/*.groovy"
+
+rules:
+  - id: cicd-audit-rules.jenkins.curl-pipe-shell
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      A step downloads content and pipes it straight into a shell (curl/wget ... | sh/bash). The executed payload is whatever the remote serves at run time. Vendor the script, pin it by checksum, and execute the reviewed copy.
+    metadata:
+      category: security
+      technology: [jenkins, ci-cd]
+      confidence: MEDIUM
+      references:
+        - https://www.jenkins.io/doc/book/pipeline/syntax/
+    pattern-regex: '(?i)(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(/usr/bin/)?(ba|z|da|k)?sh\b'

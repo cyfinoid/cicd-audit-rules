@@ -1,0 +1,49 @@
+{
+  "bad/01-pwn-request-pr-target.yml": {
+    "cicd-audit-rules.privilege.persist-credentials-unset": 1,
+    "cicd-audit-rules.privilege.write-all": 1,
+    "cicd-audit-rules.pwn-request.checkout-untrusted-ref": 1,
+    "cicd-audit-rules.pwn-request.outdated-checkout-version": 1
+  },
+  "bad/02-issue-comment-pwn-request.yml": {
+    "cicd-audit-rules.privilege.persist-credentials-unset": 1,
+    "cicd-audit-rules.privilege.spoofable-actor-gate": 1,
+    "cicd-audit-rules.privilege.write-all": 1,
+    "cicd-audit-rules.pwn-request.checkout-untrusted-ref": 1,
+    "cicd-audit-rules.pwn-request.sha-pinned-checkout-unverified": 1
+  },
+  "bad/03a-pr-upload-artifact.yml": {
+    "cicd-audit-rules.privilege.missing-permissions": 1,
+    "cicd-audit-rules.privilege.persist-credentials-unset": 1
+  },
+  "bad/03b-workflow-run-download.yml": {
+    "cicd-audit-rules.poisoning.artifact-download-from-event-run": 1,
+    "cicd-audit-rules.poisoning.artifact-download-in-workflow-run": 1,
+    "cicd-audit-rules.privilege.write-all": 1
+  },
+  "bad/04-script-injection.yml": {
+    "cicd-audit-rules.injection.untrusted-context-in-run": 2,
+    "cicd-audit-rules.privilege.missing-permissions": 1
+  },
+  "bad/05-unsafe-optin-outdated.yml": {
+    "cicd-audit-rules.injection.genv-write-untrusted": 1,
+    "cicd-audit-rules.injection.untrusted-context-in-run": 1,
+    "cicd-audit-rules.privilege.missing-permissions": 1,
+    "cicd-audit-rules.privilege.persist-credentials-unset": 1,
+    "cicd-audit-rules.pwn-request.allow-unsafe-pr-checkout": 1,
+    "cicd-audit-rules.pwn-request.checkout-untrusted-ref": 1,
+    "cicd-audit-rules.pwn-request.outdated-checkout-version": 1
+  },
+  "bad/06-privilege-soup.yml": {
+    "cicd-audit-rules.privilege.missing-permissions": 1,
+    "cicd-audit-rules.privilege.persist-credentials-unset": 1,
+    "cicd-audit-rules.privilege.self-hosted-runner": 1,
+    "cicd-audit-rules.pwn-request.outdated-checkout-version": 1,
+    "cicd-audit-rules.supply-chain.docker-mutable-image": 1
+  },
+  "good/01-hardened-ci.yml": {},
+  "good/02-hardened-release.yml": {},
+  "good/03-hardened-composite-action/action.yml": {},
+  "good/04-comment-command-bot.yml": {},
+  "good/05-pr-metadata-target.yml": {}
+}

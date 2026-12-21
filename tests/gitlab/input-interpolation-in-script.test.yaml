@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/input-interpolation-in-script.yaml.
+
+input-interpolation-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.input-interpolation-in-script
+    - deploy-cli --target $[[ inputs.target_env ]]
+
+input-interpolation-good-2:
+  stage: build
+  script:
+    - deploy-cli --target "$TARGET_ENV"
+

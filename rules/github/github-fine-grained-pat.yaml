@@ -1,0 +1,18 @@
+# GitHub Actions check: github-fine-grained-pat (cicd-audit-rules.secrets.github-fine-grained-pat)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.github-fine-grained-pat
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      String that looks like a GitHub fine-grained personal access token
+      (github_pat_...) is committed in this workflow. Revoke it and move the
+      value to repository secrets (${{ secrets.* }}).
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}'

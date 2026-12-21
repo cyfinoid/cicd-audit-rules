@@ -1,0 +1,19 @@
+# The Wiz "security paradox": a workflow_run workflow that fetches the
+# triggering run's fork code with an outdated checkout plus the explicit
+# unsafe opt-in, then persists untrusted branch data into GITHUB_ENV.
+name: Fork integration
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3.6.0  # nosemgrep: github-actions-mutable-action-tag, workflow-run-target-code-checkout
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          allow-unsafe-pr-checkout: true
+      - run: echo "BRANCH=${{ github.event.workflow_run.head_branch }}" >> "$GITHUB_ENV"  # nosemgrep: run-shell-injection
+      - run: |
+          make integration-tests

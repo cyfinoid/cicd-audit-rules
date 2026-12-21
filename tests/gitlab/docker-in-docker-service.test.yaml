@@ -1,0 +1,15 @@
+# Unit tests for rules/gitlab/docker-in-docker-service.yaml.
+
+dind-service-bad-1:
+  stage: build
+  # ruleid: cicd-audit-rules.gitlab-ci.docker-in-docker-service
+  services:
+    - docker:dind
+  script:
+    - docker build -t app .
+
+dind-service-good-2:
+  stage: build
+  script:
+    - kaniko --dockerfile Dockerfile
+

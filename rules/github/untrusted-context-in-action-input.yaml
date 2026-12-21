@@ -1,0 +1,33 @@
+# GitHub Actions check: untrusted-context-in-action-input (cicd-audit-rules.injection.untrusted-context-in-action-input)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.injection.untrusted-context-in-action-input
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      Untrusted event data is passed to an action through its inputs.
+      Environment variables protect run scripts, but they do NOT protect
+      third-party actions: if the action interpolates the input into a shell
+      command, os.system or template (many do), the untrusted value becomes
+      code execution inside a privileged job. Audit what the action does with
+      this input before trusting it, and prefer maintainers who document
+      safe usage.
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: LOW
+      references:
+        - https://securitylab.github.com/research/github-actions-untrusted-input/
+        - https://semgrep.dev/blog/2021/protect-your-github-actions-with-semgrep/
+    patterns:
+      - pattern: |
+          uses: $USES
+          with:
+            ...
+            $KEY: $VAL
+            ...
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: '(?s).*\$\{\{\s*github\.(?:head_ref|event\.(?:pull_request\.(?:title|body|head\.(?:ref|label))|issue\.(?:title|body)|comment\.body|commit_comment\.body|review\.body|discussion\.(?:title|body)|discussion_comment\.body|(?:head_commit|commits\[[0-9]+\])\.(?:message|author\.(?:name|email)|committer\.(?:name|email))|changelog\.[a-z_.]+|pages\.[a-z_.]+|label\.name|milestone\.(?:title|description)|client_payload\.[a-z_.]+|workflow_run\.(?:head_branch|head_commit\.message)))\s*\}\}.*'
+      - pattern-not-regex: 'actions/checkout@'

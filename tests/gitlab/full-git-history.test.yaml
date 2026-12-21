@@ -1,0 +1,17 @@
+# Unit tests for rules/gitlab/full-git-history.yaml.
+
+git-depth-bad-1:
+  stage: build
+  variables:
+  # ruleid: cicd-audit-rules.gitlab-ci.full-git-history
+    GIT_DEPTH: 0
+  script:
+    - make
+
+git-depth-good-2:
+  stage: build
+  variables:
+    GIT_DEPTH: 50
+  script:
+    - make
+

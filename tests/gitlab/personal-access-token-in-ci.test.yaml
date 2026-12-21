@@ -1,0 +1,13 @@
+# Unit tests for rules/gitlab/personal-access-token-in-ci.yaml.
+
+pat-in-ci-bad-1:
+  stage: build
+  script:
+  # ruleid: cicd-audit-rules.gitlab-ci.personal-access-token-in-ci
+    - curl --header "PRIVATE-TOKEN: $GITLAB_PAT" https://gitlab.example.com/api/v4/projects
+
+pat-in-ci-good-2:
+  stage: build
+  script:
+    - curl --header "JOB-TOKEN: $CI_JOB_TOKEN" https://gitlab.example.com/api/v4/projects
+

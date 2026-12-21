@@ -1,0 +1,30 @@
+# GitHub Actions check: untrusted-context-in-run (cicd-audit-rules.injection.untrusted-context-in-run)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.injection.untrusted-context-in-run
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      Untrusted event data is interpolated directly into a run script with
+      ${{ }}. An attacker controls these fields (PR title/body, branch names,
+      commit messages and author data, comment bodies, discussion posts,
+      client_payload...) and can break out of the script to run arbitrary
+      commands with the job's secrets and GITHUB_TOKEN - no fork checkout
+      required, so none of GitHub's 2026 checkout protections apply. Pass the
+      value through an env var instead and quote it in the script:
+      env: { PR_TITLE: ${{ github.event.pull_request.title }} } then
+      run: echo "$PR_TITLE".
+    metadata:
+      category: security
+      technology: [github-actions]
+      confidence: HIGH
+      references:
+        - https://securitylab.github.com/research/github-actions-untrusted-input/
+        - https://www.wiz.io/blog/github-actions-security-pwn-request-reckoning
+    patterns:
+      - pattern: |
+          run: $RUN
+      - metavariable-regex:
+          metavariable: $RUN
+          regex: '(?s).*\$\{\{\s*github\.(?:head_ref|event\.(?:pull_request\.(?:title|body|head\.(?:ref|label))|issue\.(?:title|body)|comment\.body|commit_comment\.body|review\.body|discussion\.(?:title|body)|discussion_comment\.body|(?:head_commit|commits\[[0-9]+\])\.(?:message|author\.(?:name|email)|committer\.(?:name|email))|changelog\.[a-z_.]+|pages\.[a-z_.]+|label\.name|milestone\.(?:title|description)|client_payload\.[a-z_.]+|workflow_run\.(?:head_branch|head_commit\.message)))\s*\}\}.*'

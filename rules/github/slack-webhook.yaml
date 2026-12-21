@@ -1,0 +1,17 @@
+# GitHub Actions check: slack-webhook (cicd-audit-rules.secrets.slack-webhook)
+# Part of the actions-audit CI/CD review collection.
+
+rules:
+  - id: cicd-audit-rules.secrets.slack-webhook
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A Slack incoming-webhook URL is committed in this workflow; anyone with
+      it can post as your integration. Move it to secrets context.
+    metadata:
+      category: security
+      technology: [github-actions, secrets]
+      confidence: HIGH
+      references:
+        - https://docs.github.com/en/code-security/secret-scanning
+    pattern-regex: 'hooks\.slack\.com/services/T[A-Za-z0-9_]+/B[A-Za-z0-9_]+/[A-Za-z0-9]+'
